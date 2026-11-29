@@ -106,7 +106,7 @@
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
-import { ElAvatar, ElButton, ElIcon } from 'element-plus';
+import { ElAvatar, ElButton, ElIcon, ElLoading } from 'element-plus';
 import { Icon } from '@vicons/utils';
 import { UserAvatarFilledAlt, Moon, Sunny, Dashboard, Document, Book, User, Settings, Category, Tag } from '@vicons/carbon';
 import { ref, onMounted, computed } from 'vue';
@@ -187,9 +187,17 @@ onMounted(async () => {
 
 function handleUserMenu(command: string) {
   if (command === 'logout') {
-    logout().finally(() => {
-      router.replace({ path: '/login', query: { redirect: route.fullPath } });
-    });
+    let loadingInstance: ReturnType<typeof ElLoading.service> | null = null;
+    const timer = window.setTimeout(() => {
+      loadingInstance = ElLoading.service({ fullscreen: true, text: '正在退出登录...' });
+    }, 500);
+    logout()
+      .catch(() => {})
+      .finally(() => {
+        window.clearTimeout(timer);
+        loadingInstance?.close();
+        router.replace({ path: '/login', query: { redirect: route.fullPath } });
+      });
   } else if (command === 'profile') {
     // TODO: 用户信息弹窗或跳转
   } else if (command === 'changePwd') {

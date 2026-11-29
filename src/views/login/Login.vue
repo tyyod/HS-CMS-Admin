@@ -68,6 +68,7 @@
               type="primary"
               class="login-btn"
               :disabled="!canSubmit || submitting"
+              :loading="submitting"
               native-type="submit"
             >登录</el-button>
           </el-form-item>
@@ -115,6 +116,7 @@
               type="primary"
               class="login-btn"
               :disabled="mfaCode.length !== 6 || submitting"
+              :loading="submitting"
               native-type="submit"
             >{{ mfaAction === 'bind' ? '确认绑定' : '登录' }}</el-button>
           </el-form-item>
