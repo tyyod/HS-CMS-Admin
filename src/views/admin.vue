@@ -1,115 +1,81 @@
 <template>
-  <el-container class="admin-container">
+  <div class="admin-container">
     <!-- 顶部导航栏 -->
-    <el-header class="navbar">
-      <el-row justify="space-between" align="middle" class="navbar-row">
-        <el-col :span="12">
-          <div class="navbar-left">
-            <el-icon class="logo-icon" size="36">
-              <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="18" cy="18" r="16" fill="#409EFF"/>
-                <text x="10" y="26" font-size="18" font-family="Arial, sans-serif" fill="#fff" font-weight="bold">H</text>
-              </svg>
-            </el-icon>
-            <span class="navbar-title">三角猫CMS</span>
-          </div>
-        </el-col>
-        <el-col :span="12">
-          <div class="navbar-right">
-            <!-- 主题切换按钮 -->
-            <el-button 
-              :icon="themeMode === 'dark' ? Sunny : Moon" 
-              circle 
-              @click="toggleTheme"
-              class="theme-toggle"
-              :title="themeMode === 'dark' ? '切换到浅色模式' : '切换到暗黑模式'"
-            />
-            
-            <!-- 用户信息 -->
-            <el-dropdown v-if="userInfo.nickName" trigger="click" @command="handleUserMenu" class="user-dropdown">
-              <div class="user-button">
-                <el-avatar :size="32" class="user-avatar">
-                  <Icon size="32" color="#409EFF"><UserAvatarFilledAlt /></Icon>
-                </el-avatar>
-                <span class="user-info">{{ userInfo.nickName }}</span>
-              </div>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item command="profile">用户信息</el-dropdown-item>
-                  <el-dropdown-item command="changePwd">修改密码</el-dropdown-item>
-                  <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </div>
-        </el-col>
-      </el-row>
-    </el-header>
+    <header class="navbar">
+      <div class="navbar-row">
+        <div class="navbar-left">
+          <span class="logo-icon">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="18" cy="18" r="16" fill="#4f46e5"/>
+              <text x="10" y="26" font-size="18" font-family="Arial, sans-serif" fill="#fff" font-weight="bold">H</text>
+            </svg>
+          </span>
+          <span class="navbar-title">三角猫CMS</span>
+        </div>
+        <div class="navbar-right">
+          <!-- 主题切换按钮 -->
+          <n-button
+            circle
+            quaternary
+            class="theme-toggle"
+            :title="themeMode === 'dark' ? '切换到浅色模式' : '切换到暗黑模式'"
+            @click="toggleTheme"
+          >
+            <template #icon>
+              <n-icon :size="20">
+                <component :is="themeMode === 'dark' ? Sunny : Moon" />
+              </n-icon>
+            </template>
+          </n-button>
+
+          <!-- 用户信息 -->
+          <n-dropdown
+            v-if="userInfo.nickName"
+            trigger="click"
+            :options="userMenuOptions"
+            class="user-dropdown"
+            @select="handleUserMenu"
+          >
+            <div class="user-button">
+              <n-avatar :size="32" round class="user-avatar">
+                <Icon size="32" color="#4f46e5"><UserAvatarFilledAlt /></Icon>
+              </n-avatar>
+              <span class="user-info">{{ userInfo.nickName }}</span>
+            </div>
+          </n-dropdown>
+        </div>
+      </div>
+    </header>
 
     <!-- 主体布局 -->
-    <el-container class="main-layout">
+    <div class="main-layout">
       <!-- 侧边栏 -->
-      <el-aside width="220px" class="sidebar">
-        <el-menu
-          :default-active="activeMenu"
-          class="sidebar-menu"
-          background-color="transparent"
-          text-color="var(--text-primary)"
-          active-text-color="#409EFF"
-          router
-        >
-          <template v-for="menuItem in menuItems" :key="menuItem.index">
-            <el-menu-item 
-              v-if="!menuItem.children"
-              :index="menuItem.index" 
-              class="menu-item"
-            >
-              <el-icon class="menu-icon">
-                <component :is="menuItem.icon" />
-              </el-icon>
-              <span>{{ menuItem.title }}</span>
-            </el-menu-item>
-            
-            <el-sub-menu 
-              v-if="menuItem.children"
-              :index="menuItem.index"
-            >
-              <template #title>
-                <el-icon class="menu-icon">
-                  <component :is="menuItem.icon" />
-                </el-icon>
-                <span>{{ menuItem.title }}</span>
-              </template>
-              <el-menu-item 
-                v-for="child in menuItem.children" 
-                :key="child.index"
-                :index="child.index"
-                class="menu-item-child"
-              >
-                <el-icon class="menu-icon">
-                  <component :is="child.icon" />
-                </el-icon>
-                <span>{{ child.title }}</span>
-              </el-menu-item>
-            </el-sub-menu>
-          </template>
-        </el-menu>
-      </el-aside>
+      <aside class="sidebar" :style="{ width: sidebarWidth }">
+        <n-menu
+          :value="activeMenu"
+          :options="menuOptions"
+          :collapsed="isCollapsed"
+          :collapsed-width="60"
+          :collapsed-icon-size="22"
+          @update:value="handleMenuSelect"
+        />
+      </aside>
 
       <!-- 主内容区 -->
-      <el-main class="main-content">
+      <main class="main-content" :style="{ marginLeft: sidebarWidth }">
         <router-view />
-      </el-main>
-    </el-container>
-  </el-container>
+      </main>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
-import { ElAvatar, ElButton, ElIcon, ElLoading } from 'element-plus';
+import { NButton, NIcon, NAvatar, NDropdown, NMenu, useLoadingBar } from 'naive-ui';
+import type { MenuOption, DropdownOption } from 'naive-ui';
 import { Icon } from '@vicons/utils';
-import { UserAvatarFilledAlt, Moon, Sunny, Dashboard, Document, Book, User, Settings, Category, Tag } from '@vicons/carbon';
-import { ref, onMounted, computed } from 'vue';
+import { UserAvatarFilledAlt, Moon, Sunny, Dashboard, Document, Book, User, Settings, Category, Tag, Password } from '@vicons/carbon';
+import { ref, onMounted, onUnmounted, computed, h } from 'vue';
 import { useRouter } from 'vue-router';
 import { userProfile, logout } from '../api/user';
 import { themeMode, toggleTheme } from '../utils/theme';
@@ -117,9 +83,17 @@ import { themeMode, toggleTheme } from '../utils/theme';
 const route = useRoute();
 const router = useRouter();
 const userInfo = ref<{ nickName?: string }>({});
+const loadingBar = useLoadingBar();
 
 // 菜单配置
-const menuItems = [
+interface MenuItem {
+  index: string;
+  title: string;
+  icon: any;
+  children?: { index: string; title: string; icon: any }[];
+}
+
+const menuItems: MenuItem[] = [
   {
     index: '/admin/dashboard',
     title: 'Dashboard',
@@ -130,21 +104,9 @@ const menuItems = [
     title: '文章管理',
     icon: Document,
     children: [
-      {
-        index: '/admin/article',
-        title: '文章列表',
-        icon: Document
-      },
-      {
-        index: '/admin/article-category',
-        title: '文章分类',
-        icon: Category
-      },
-      {
-        index: '/admin/article-author',
-        title: '文章作者',
-        icon: User
-      }
+      { index: '/admin/article', title: '文章列表', icon: Document },
+      { index: '/admin/article-category', title: '文章分类', icon: Category },
+      { index: '/admin/article-author', title: '文章作者', icon: User }
     ]
   },
   {
@@ -158,6 +120,14 @@ const menuItems = [
     icon: Tag
   },
   {
+    index: 'api-group',
+    title: 'API 管理',
+    icon: Password,
+    children: [
+      { index: '/admin/api-keys', title: 'API Keys', icon: Password }
+    ]
+  },
+  {
     index: '/admin/user',
     title: '用户',
     icon: User
@@ -169,33 +139,66 @@ const menuItems = [
   }
 ];
 
+// 转为 Naive NMenu 的 options
+const menuOptions = computed<MenuOption[]>(() =>
+  menuItems.map((item) => ({
+    label: item.title,
+    key: item.index,
+    icon: () => h(item.icon),
+    children: item.children?.map((child) => ({
+      label: child.title,
+      key: child.index,
+      icon: () => h(child.icon)
+    }))
+  }))
+);
+
+// 用户下拉菜单
+const userMenuOptions: DropdownOption[] = [
+  { label: '用户信息', key: 'profile' },
+  { label: '修改密码', key: 'changePwd' },
+  { label: '退出登录', key: 'logout' }
+];
+
 // 计算当前激活的菜单
-const activeMenu = computed(() => {
-  return route.path;
-});
+const activeMenu = computed(() => route.path);
+
+// 窄屏折叠
+const isCollapsed = ref(false);
+const sidebarWidth = computed(() => (isCollapsed.value ? '60px' : '220px'));
+function updateCollapsed() {
+  isCollapsed.value = window.innerWidth <= 768;
+}
+
+function handleMenuSelect(key: string) {
+  if (typeof key === 'string' && key.startsWith('/')) {
+    router.push(key);
+  }
+}
 
 onMounted(async () => {
+  updateCollapsed();
+  window.addEventListener('resize', updateCollapsed);
   try {
     const res = await userProfile();
     userInfo.value = res.data || {};
-    // 已登录，什么都不做
   } catch (e) {
     // 未登录，跳转到登录页，并带上当前路径，方便登录后跳回来
     router.replace({ path: '/login', query: { redirect: route.fullPath } });
   }
 });
 
+onUnmounted(() => {
+  window.removeEventListener('resize', updateCollapsed);
+});
+
 function handleUserMenu(command: string) {
   if (command === 'logout') {
-    let loadingInstance: ReturnType<typeof ElLoading.service> | null = null;
-    const timer = window.setTimeout(() => {
-      loadingInstance = ElLoading.service({ fullscreen: true, text: '正在退出登录...' });
-    }, 500);
+    loadingBar.start();
     logout()
       .catch(() => {})
       .finally(() => {
-        window.clearTimeout(timer);
-        loadingInstance?.close();
+        loadingBar.finish();
         router.replace({ path: '/login', query: { redirect: route.fullPath } });
       });
   } else if (command === 'profile') {
@@ -229,7 +232,6 @@ html.dark {
   --shadow: rgba(0,0,0,0.3);
 }
 
-/* 容器样式 */
 .admin-container {
   width: 100%;
   height: 100vh;
@@ -238,7 +240,6 @@ html.dark {
   transition: background 0.3s ease, color 0.3s ease;
 }
 
-/* 导航栏样式 */
 .navbar {
   background: var(--bg-primary);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 2px 6px rgba(0, 0, 0, 0.03);
@@ -254,6 +255,10 @@ html.dark {
 
 .navbar-row {
   height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
 }
 
 .navbar-left {
@@ -272,7 +277,7 @@ html.dark {
 .navbar-title {
   font-size: 22px;
   font-weight: 700;
-  color: #409EFF;
+  color: var(--app-primary);
   letter-spacing: 2px;
   font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
 }
@@ -295,13 +300,11 @@ html.dark {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--el-color-primary);
+  color: var(--app-primary);
   padding: 4px 12px;
   border-radius: 6px;
   transition: background-color 0.2s;
   cursor: pointer;
-  border: none;
-  background: transparent;
 }
 
 .user-button:hover {
@@ -310,25 +313,23 @@ html.dark {
 
 .user-info {
   font-size: 14px;
-  color: var(--el-color-primary);
+  color: var(--app-primary);
   max-width: 120px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* 主布局样式 */
 .main-layout {
   height: calc(100vh - 60px);
   margin-top: 60px;
 }
 
-/* 侧边栏样式 */
 .sidebar {
   background: var(--bg-primary);
   box-shadow: 2px 0 12px var(--shadow);
-  transition: background 0.3s ease, box-shadow 0.3s ease;
-  border-right: 1px solid var(--el-border-color);
+  transition: background 0.3s ease, box-shadow 0.3s ease, width 0.3s ease;
+  border-right: 1px solid var(--app-border);
   height: calc(100vh - 60px);
   overflow-y: auto;
   overflow-x: hidden;
@@ -336,9 +337,9 @@ html.dark {
   top: 60px;
   left: 0;
   z-index: 999;
+  padding: 8px 0;
 }
 
-/* 侧边栏滚动条样式 */
 .sidebar::-webkit-scrollbar {
   width: 6px;
 }
@@ -356,55 +357,19 @@ html.dark {
   background: #a8a8a8;
 }
 
-.sidebar-menu {
-  border-right: none;
-  padding: 20px 0;
-}
-
-.menu-item {
-  margin: 4px 12px;
-  border-radius: 8px;
-  transition: all 0.2s;
-}
-
-.menu-item:hover {
-  background-color: var(--bg-secondary);
-}
-
-.menu-icon {
-  margin-right: 12px;
-  width: 20px;
-  height: 20px;
-}
-
-.menu-item-child {
-  margin: 2px 12px 2px 12px;
-  border-radius: 6px;
-  transition: all 0.2s;
-  font-size: 14px;
-}
-
-.menu-item-child:hover {
-  background-color: var(--bg-secondary);
-}
-
-/* 主内容区样式 */
 .main-content {
   background: transparent;
   padding: 0 !important;
   color: var(--text-primary);
-  transition: color 0.3s ease;
-  margin-left: 220px;
+  transition: color 0.3s ease, margin-left 0.3s ease;
 }
 
-/* 暗黑模式下的导航栏样式 */
 html.dark .navbar {
   background: #2d2d2d !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: 0 2px 4px rgba(255, 255, 255, 0.03), 0 4px 16px rgba(255, 255, 255, 0.02) !important;
 }
 
-/* 暗黑模式下的滚动条样式 */
 html.dark .sidebar::-webkit-scrollbar-thumb {
   background: #606060 !important;
 }
@@ -413,26 +378,12 @@ html.dark .sidebar::-webkit-scrollbar-thumb:hover {
   background: #707070 !important;
 }
 
-/* 响应式设计 */
 @media (max-width: 768px) {
   .navbar-title {
     display: none;
   }
-  
   .user-info {
     display: none;
   }
-  
-  .sidebar {
-    width: 60px !important;
-  }
-  
-  .main-content {
-    margin-left: 60px;
-  }
-  
-  .sidebar-menu .el-menu-item span {
-    display: none;
-  }
 }
-</style> 
+</style>

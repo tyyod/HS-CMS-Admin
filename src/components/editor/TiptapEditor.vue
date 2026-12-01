@@ -12,59 +12,59 @@
       }"
     >
       <div class="table-toolbar-group">
-        <el-button 
-          text 
+        <n-button
+          text
           size="small"
           @click="handleAddColumnBefore"
           title="在左侧添加列"
         >
-          <el-icon><ArrowLeft /></el-icon>
-        </el-button>
-        <el-button 
-          text 
+          <template #icon><n-icon><ArrowLeft /></n-icon></template>
+        </n-button>
+        <n-button
+          text
           size="small"
           @click="handleAddColumnAfter"
           title="在右侧添加列"
         >
-          <el-icon><ArrowRight /></el-icon>
-        </el-button>
-        <el-button 
-          text 
+          <template #icon><n-icon><ArrowRight /></n-icon></template>
+        </n-button>
+        <n-button
+          text
           size="small"
           @click="handleDeleteColumn"
           :disabled="!canDeleteColumn"
           title="删除列"
         >
-          <el-icon><Delete /></el-icon>
-        </el-button>
+          <template #icon><n-icon><Delete /></n-icon></template>
+        </n-button>
       </div>
       <div class="table-toolbar-divider"></div>
       <div class="table-toolbar-group">
-        <el-button 
-          text 
+        <n-button
+          text
           size="small"
           @click="handleAddRowBefore"
           title="在上方添加行"
         >
-          <el-icon><ArrowUp /></el-icon>
-        </el-button>
-        <el-button 
-          text 
+          <template #icon><n-icon><ArrowUp /></n-icon></template>
+        </n-button>
+        <n-button
+          text
           size="small"
           @click="handleAddRowAfter"
           title="在下方添加行"
         >
-          <el-icon><ArrowDown /></el-icon>
-        </el-button>
-        <el-button 
-          text 
+          <template #icon><n-icon><ArrowDown /></n-icon></template>
+        </n-button>
+        <n-button
+          text
           size="small"
           @click="handleDeleteRow"
           :disabled="!canDeleteRow"
           title="删除行"
         >
-          <el-icon><Delete /></el-icon>
-        </el-button>
+          <template #icon><n-icon><Delete /></n-icon></template>
+        </n-button>
       </div>
     </div>
   </div>
@@ -72,7 +72,7 @@
 
 <script setup>
 import { watch, onMounted, nextTick, ref, computed, onUnmounted } from 'vue';
-import { ElButton, ElIcon } from 'element-plus';
+import { NButton, NIcon } from 'naive-ui';
 import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Delete } from '@element-plus/icons-vue';
 import { useEditor, EditorContent } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
@@ -382,7 +382,7 @@ onMounted(() => {
   outline: none;
   min-height: 500px;
   padding: 0;
-  color: var(--el-text-color-primary);
+  color: var(--app-text-primary);
   font-size: 16px;
   line-height: 1.8;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -393,7 +393,7 @@ onMounted(() => {
 }
 
 :deep(.ProseMirror p.is-editor-empty:first-child::before) {
-  color: var(--el-text-color-placeholder);
+  color: var(--app-text-secondary);
   content: attr(data-placeholder);
   float: left;
   height: 0;
@@ -402,13 +402,13 @@ onMounted(() => {
 
 /* 链接样式 */
 :deep(.editor-link) {
-  color: var(--el-color-primary);
+  color: var(--app-primary);
   text-decoration: underline;
   cursor: pointer;
 }
 
 :deep(.editor-link:hover) {
-  color: var(--el-color-primary-light-3);
+  color: color-mix(in srgb, var(--app-primary) 70%, white);
 }
 
 /* 图片样式 */
@@ -436,12 +436,12 @@ onMounted(() => {
   margin: 0;
   table-layout: fixed;
   width: 100%;
-  border: 1px solid var(--el-border-color);
+  border: 1px solid var(--app-border);
 }
 
 :deep(.editor-table tr),
 :deep(.tableWrapper table tr) {
-  border-bottom: 1px solid var(--el-border-color);
+  border-bottom: 1px solid var(--app-border);
 }
 
 :deep(.editor-table tr:last-child),
@@ -454,8 +454,8 @@ onMounted(() => {
 :deep(.tableWrapper table td),
 :deep(.tableWrapper table th) {
   min-width: 1em;
-  border-right: 1px solid var(--el-border-color);
-  border-left: 1px solid var(--el-border-color);
+  border-right: 1px solid var(--app-border);
+  border-left: 1px solid var(--app-border);
   padding: 8px 12px;
   vertical-align: top;
   box-sizing: border-box;
@@ -473,13 +473,13 @@ onMounted(() => {
 :deep(.tableWrapper table th) {
   font-weight: bold;
   text-align: left;
-  background-color: var(--el-fill-color-light);
-  border-bottom: 2px solid var(--el-border-color);
+  background-color: var(--app-fill-light);
+  border-bottom: 2px solid var(--app-border);
 }
 
 :deep(.editor-table td),
 :deep(.tableWrapper table td) {
-  border-top: 1px solid var(--el-border-color);
+  border-top: 1px solid var(--app-border);
 }
 
 :deep(.editor-table .selectedCell:after),
@@ -527,7 +527,7 @@ onMounted(() => {
 
 /* 代码块样式 */
 :deep(pre) {
-  background: var(--el-fill-color-light);
+  background: var(--app-fill-light);
   border-radius: 4px;
   padding: 1rem;
   margin: 1rem 0;
@@ -535,7 +535,7 @@ onMounted(() => {
 }
 
 :deep(code) {
-  background: var(--el-fill-color-light);
+  background: var(--app-fill-light);
   padding: 0.2em 0.4em;
   border-radius: 3px;
   font-size: 0.9em;
@@ -548,10 +548,10 @@ onMounted(() => {
 
 /* 引用样式 */
 :deep(blockquote) {
-  border-left: 4px solid var(--el-border-color);
+  border-left: 4px solid var(--app-border);
   padding-left: 1rem;
   margin: 1rem 0;
-  color: var(--el-text-color-regular);
+  color: var(--app-text-regular);
   font-style: italic;
 }
 
@@ -621,7 +621,7 @@ onMounted(() => {
   gap: 4px;
   padding: 6px 8px;
   background-color: #ffffff;
-  border: 1px solid var(--el-border-color);
+  border: 1px solid var(--app-border);
   border-radius: 6px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   transform: translateX(-50%);
@@ -642,7 +642,7 @@ onMounted(() => {
 .table-toolbar-divider {
   width: 1px;
   height: 20px;
-  background-color: var(--el-border-color);
+  background-color: var(--app-border);
   margin: 0 4px;
 }
 
@@ -650,12 +650,12 @@ onMounted(() => {
   background-color: #404040;
 }
 
-.table-toolbar :deep(.el-button) {
+.table-toolbar :deep(.n-button) {
   padding: 4px 8px;
   min-height: auto;
 }
 
-.table-toolbar :deep(.el-button.is-disabled) {
+.table-toolbar :deep(.n-button.n-button--disabled) {
   opacity: 0.4;
   cursor: not-allowed;
 }

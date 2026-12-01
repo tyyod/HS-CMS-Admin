@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@element-plus/theme-chalk": "^2.2.16",
+    "@element-plus/icons-vue": "^2.3.2",
     "@iconify/icons-fluent": "^1.2.38",
     "@iconify/vue": "^5.0.0",
     "@tabler/icons-vue": "^3.35.0",
@@ -32,7 +32,7 @@
     "@vicons/ionicons5": "^0.13.0",
     "@vicons/material": "^0.13.0",
     "axios": "^1.9.0",
-    "element-plus": "^2.9.11",
+    "naive-ui": "^2.45.3",
     "vue": "^3.5.26",
     "vue-router": "^4.6.4"
   },

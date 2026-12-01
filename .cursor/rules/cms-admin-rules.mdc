@@ -2,3 +2,10 @@
 alwaysApply: true
 ---
 在Vue文件实现UI样式，没有要求文字颜色和背景色，不要写文字颜色和背景色
+
+## 主题与深色模式规范
+
+- 深色模式只由 `<html>` 上的 `.dark` 类驱动（见 `src/utils/theme.ts`），不要依赖 `prefers-color-scheme`。
+- Tailwind v4 不读取 `tailwind.config.js`，`dark:` 变体必须在 `src/style.css` 中用 `@custom-variant dark (&:where(.dark, .dark *));` 声明为 class 变体；新增该声明前先确认其原理，不要改回 `prefers-color-scheme`。
+- 页面文字/背景优先使用主题变量（`--app-text-primary`、`--app-text-regular`、`--app-text-secondary`、`--app-fill-light`）或继承父级颜色，不要写死 Tailwind 颜色类（如 `text-gray-900 dark:text-white`），避免浅色模式下出现白字白底。
+- 组件库的 `type` / `theme` 等主题能力优先于手写颜色；确实需要品牌色（如删除红）时，确认其在浅色和深色下都可读。

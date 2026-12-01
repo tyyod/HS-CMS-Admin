@@ -7,18 +7,18 @@
         <div class="login-desc">高效内容管理，安全便捷登录</div>
 
         <!-- 密码步骤 -->
-        <el-form
+        <form
           v-if="step === 'credentials'"
-          :model="form"
           class="login-form"
           @submit.prevent="onSubmit"
         >
-          <el-form-item style="margin-bottom:22px;position:relative;width:276px;display:block;">
-            <el-input
-              v-model="form.username"
+          <div class="form-item" style="margin-bottom:22px;position:relative;width:276px;display:block;">
+            <n-input
+              v-model:value="form.username"
               placeholder="用户名"
-              autocomplete="username"
+              :input-props="{ autocomplete: 'username' }"
               @input="clearError"
+              @clear="clearError"
               clearable
               style="width: 276px;"
             >
@@ -30,15 +30,16 @@
                   <span style="display:inline-block;width:1px;height:16px;background:#e5e7eb;margin:0 8px 0 6px;"></span>
                 </span>
               </template>
-            </el-input>
-          </el-form-item>
-          <el-form-item style="margin-bottom:22px;position:relative;width:276px;display:block;">
-            <el-input
-              v-model="form.password"
+            </n-input>
+          </div>
+          <div class="form-item" style="margin-bottom:22px;position:relative;width:276px;display:block;">
+            <n-input
+              v-model:value="form.password"
               :type="passwordVisible ? 'text' : 'password'"
               placeholder="密码"
-              autocomplete="current-password"
+              :input-props="{ autocomplete: 'current-password' }"
               @input="clearError"
+              @clear="clearError"
               clearable
               style="width: 276px;"
             >
@@ -57,27 +58,26 @@
                   </button>
                 </span>
               </template>
-            </el-input>
-          </el-form-item>
+            </n-input>
+          </div>
           <div
             v-if="errorMsg"
             style="height:16px;color:#f56c6c;font-size:12px;margin-bottom:6px;margin-top:-14px;text-align:left;line-height:16px;padding-left:2px;"
           >{{ errorMsg }}</div>
-          <el-form-item style="margin-bottom:0;">
-            <el-button
+          <div class="form-item" style="margin-bottom:0;">
+            <n-button
               type="primary"
               class="login-btn"
               :disabled="!canSubmit || submitting"
               :loading="submitting"
-              native-type="submit"
-            >登录</el-button>
-          </el-form-item>
-        </el-form>
+              attr-type="submit"
+            >登录</n-button>
+          </div>
+        </form>
 
         <!-- MFA 步骤 -->
-        <el-form
+        <form
           v-else
-          :model="mfaForm"
           class="login-form"
           @submit.prevent="onSubmitMfa"
         >
@@ -89,41 +89,42 @@
             <div class="mfa-secret">
               <span class="mfa-secret-label">密钥</span>
               <span class="mfa-secret-value">{{ bindInfo?.secret }}</span>
-              <el-button link type="primary" @click="copySecret">复制</el-button>
+              <n-button text type="primary" @click="copySecret">复制</n-button>
             </div>
           </template>
           <template v-else>
             <div class="mfa-tip">请输入验证器中的 6 位验证码</div>
           </template>
 
-          <el-form-item style="margin-bottom:22px;position:relative;width:276px;display:block;">
-            <el-input
-              v-model="mfaCode"
+          <div class="form-item" style="margin-bottom:22px;position:relative;width:276px;display:block;">
+            <n-input
+              v-model:value="mfaCode"
               placeholder="6 位验证码"
               maxlength="6"
-              autocomplete="one-time-code"
+              :input-props="{ autocomplete: 'one-time-code' }"
               @input="onMfaInput"
+              @clear="clearError"
               clearable
               style="width: 276px;"
             />
-          </el-form-item>
+          </div>
           <div
             v-if="errorMsg"
             style="height:16px;color:#f56c6c;font-size:12px;margin-bottom:6px;margin-top:-14px;text-align:left;line-height:16px;padding-left:2px;"
           >{{ errorMsg }}</div>
-          <el-form-item style="margin-bottom:12px;">
-            <el-button
+          <div class="form-item" style="margin-bottom:12px;">
+            <n-button
               type="primary"
               class="login-btn"
               :disabled="mfaCode.length !== 6 || submitting"
               :loading="submitting"
-              native-type="submit"
-            >{{ mfaAction === 'bind' ? '确认绑定' : '登录' }}</el-button>
-          </el-form-item>
-          <div class="mfa-back">
-            <el-button link type="info" @click="backToCredentials">返回重新登录</el-button>
+              attr-type="submit"
+            >{{ mfaAction === 'bind' ? '确认绑定' : '登录' }}</n-button>
           </div>
-        </el-form>
+          <div class="mfa-back">
+            <n-button text class="link-muted" @click="backToCredentials">返回重新登录</n-button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -132,6 +133,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, onUnmounted, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { NInput, NButton } from 'naive-ui';
 import { loginUser, verifyMfa } from '../../api/index';
 import { Icon } from '@vicons/utils'
 import { MdEye, MdEyeOff, MdPerson, MdLock } from '@vicons/ionicons4';
@@ -142,7 +144,6 @@ const form = reactive({
   username: '',
   password: ''
 });
-const mfaForm = reactive({ mfa_code: '' });
 const errorMsg = ref('');
 const passwordVisible = ref(false);
 const originalDarkMode = ref(false);
@@ -278,7 +279,7 @@ function backToCredentials() {
  */
 function setupBackgroundAnimation() {
   // 动画球体颜色
-  const colors = ['#a5b4fc', '#60a5fa', '#fbbf24', '#409EFF', '#c084fc'];
+  const colors = ['#a5b4fc', '#60a5fa', '#fbbf24', '#4f46e5', '#c084fc'];
   // 存储所有球体对象
   const balls: any[] = [];
   const BALL_COUNT = 6;
@@ -341,7 +342,7 @@ onMounted(() => {
   // 确保 body 背景为白色
   // document.body.style.backgroundColor = '#ffffff';
   // document.body.style.color = '#333333';
-  
+
   setupBackgroundAnimation();
 });
 
@@ -358,7 +359,7 @@ onUnmounted(() => {
 
 <style scoped>
 /* 强制 light 模式，禁用 dark 模式 */
-.login-wrapper :deep(.el-input__inner) {
+.login-wrapper :deep(.n-input__input-el) {
   color: #333 !important;
 }
 
@@ -405,7 +406,7 @@ onUnmounted(() => {
 .login-title {
   font-size: 28px;
   font-weight: 700;
-  color: #409EFF;
+  color: var(--app-primary);
   margin-bottom: 18px;
   letter-spacing: 2px;
   text-align: center;
@@ -418,7 +419,7 @@ onUnmounted(() => {
   width: 100%;
   text-align: center;
 }
-.el-form-item {
+.form-item {
   margin-bottom: 22px;
   position: relative;
   width: 100%;
@@ -441,7 +442,7 @@ onUnmounted(() => {
   z-index: 10;
 }
 .password-eye-btn:hover {
-  color: #409EFF;
+  color: var(--app-primary);
 }
 .password-eye {
   width: 18px;
@@ -462,25 +463,47 @@ onUnmounted(() => {
 }
 
 /* 覆盖 dark 模式下的所有样式，强制使用 light 模式 */
-:deep(.el-input__wrapper) {
+:deep(.n-input) {
   background-color: #fff !important;
-  box-shadow: 0 0 0 1px #dcdfe6 inset !important;
+  --n-color: #fff !important;
+  --n-border: 1px solid #dcdfe6 !important;
+  --n-border-hover: 1px solid #c0c4cc !important;
+  --n-border-focus: 1px solid var(--app-primary) !important;
 }
 
-:deep(.el-input__inner) {
+:deep(.n-input__input-el) {
   color: #333 !important;
 }
 
-:deep(.el-button--primary) {
-  background-color: #409EFF !important;
-  border-color: #409EFF !important;
-  color: #fff !important;
+:deep(.n-button--primary-type) {
+  --n-color: var(--app-primary, #4f46e5) !important;
+  --n-color-hover: #6366f1 !important;
+  --n-color-pressed: #4338ca !important;
+  --n-border: 1px solid var(--app-primary, #4f46e5) !important;
+  --n-border-hover: 1px solid #6366f1 !important;
+  --n-border-pressed: 1px solid #4338ca !important;
+  --n-text-color: #fff !important;
+  --n-text-color-hover: #fff !important;
+  --n-text-color-pressed: #fff !important;
 }
 
-:deep(.el-button--primary:disabled) {
-  background-color: #a0cfff !important;
-  border-color: #a0cfff !important;
-  color: #fff !important;
+/* 禁用态：浅靛蓝（而非 Element 的浅蓝 #a0cfff） */
+:deep(.n-button--disabled) {
+  --n-color: #a5b4fc !important;
+  --n-color-disabled: #a5b4fc !important;
+  --n-border: 1px solid #a5b4fc !important;
+  --n-border-disabled: 1px solid #a5b4fc !important;
+  --n-text-color: #fff !important;
+  --n-text-color-disabled: #fff !important;
+  opacity: 1 !important;
+}
+
+/* 次要文本链接：默认灰，悬停变主题色 */
+:deep(.link-muted) {
+  --n-text-color: var(--app-text-secondary, #6b7280) !important;
+  --n-text-color-hover: var(--app-primary, #4f46e5) !important;
+  --n-text-color-pressed: var(--app-primary, #4f46e5) !important;
+  --n-text-color-focus: var(--app-primary, #4f46e5) !important;
 }
 
 .mfa-tip {

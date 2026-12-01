@@ -1,165 +1,88 @@
 <template>
   <div class="p-5 min-h-screen">
     <!-- 页面标题 -->
-    <div class="mb-5 p-5 rounded-lg shadow-sm border" style="border-color: var(--el-border-color);">
+    <div class="mb-5 p-5 rounded-lg shadow-sm border" style="border-color: var(--app-border);">
       <h2 class="text-2xl font-semibold mb-2">文章管理</h2>
       <p class="text-sm">管理网站文章内容，支持发布、编辑、删除等操作</p>
     </div>
 
     <!-- 搜索和操作区域 -->
-    <div class="mb-5 p-4 rounded-lg shadow-sm border flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4" style="border-color: var(--el-border-color);">
+    <div class="mb-5 p-4 rounded-lg shadow-sm border flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4" style="border-color: var(--app-border);">
       <div class="flex flex-col sm:flex-row gap-3">
-        <el-input
-          v-model="searchForm.keyword"
+        <n-input
+          v-model:value="searchForm.keyword"
           placeholder="搜索文章标题或内容"
           clearable
           @input="handleSearch"
+          @clear="handleSearch"
           class="w-full sm:w-80"
         >
           <template #prefix>
-            <el-icon><Search /></el-icon>
+            <n-icon><Search /></n-icon>
           </template>
-        </el-input>
-        
-        <el-select
-          v-model="searchForm.status"
+        </n-input>
+
+        <n-select
+          v-model:value="searchForm.status"
+          :options="[{ label: '全部', value: '' }, { label: '已发布', value: 'published' }, { label: '草稿', value: 'draft' }, { label: '已下线', value: 'offline' }]"
           placeholder="文章状态"
           clearable
-          @change="handleSearch"
+          @update:value="handleSearch"
           class="w-full sm:w-32"
-        >
-          <el-option label="全部" value="" />
-          <el-option label="已发布" value="published" />
-          <el-option label="草稿" value="draft" />
-          <el-option label="已下线" value="offline" />
-        </el-select>
+        />
 
-        <el-select
-          v-model="searchForm.category"
+        <n-select
+          v-model:value="searchForm.category"
+          :options="[{ label: '全部', value: '' }, { label: '技术文章', value: 'tech' }, { label: '产品动态', value: 'product' }, { label: '公司新闻', value: 'news' }]"
           placeholder="文章分类"
           clearable
-          @change="handleSearch"
+          @update:value="handleSearch"
           class="w-full sm:w-32"
-        >
-          <el-option label="全部" value="" />
-          <el-option label="技术文章" value="tech" />
-          <el-option label="产品动态" value="product" />
-          <el-option label="公司新闻" value="news" />
-        </el-select>
+        />
       </div>
 
       <div class="flex gap-2">
-        <el-button type="primary" @click="handleAdd" :icon="Plus">
+        <n-button type="primary" @click="handleAdd">
+          <template #icon>
+            <n-icon><Plus /></n-icon>
+          </template>
           新增文章
-        </el-button>
-        <el-button @click="handleRefresh" :icon="Refresh">
+        </n-button>
+        <n-button @click="handleRefresh">
+          <template #icon>
+            <n-icon><Refresh /></n-icon>
+          </template>
           刷新
-        </el-button>
+        </n-button>
       </div>
     </div>
 
     <!-- 文章列表 -->
-    <div class="rounded-lg shadow-sm border overflow-hidden" style="border-color: var(--el-border-color);">
-      <el-table
+    <div class="rounded-lg shadow-sm border overflow-hidden" style="border-color: var(--app-border);">
+      <n-data-table
+        :columns="columns"
         :data="articleList"
-        v-loading="loading"
-        stripe
-        border
+        :loading="loading"
+        :row-key="(r: Article) => r.id"
+        :pagination="false"
+        :bordered="true"
+        :striped="true"
+        :checked-row-keys="checkedRowKeys"
+        @update:checked-row-keys="handleCheckedRowKeysChange"
         style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        
-        <el-table-column prop="id" label="ID" width="80" />
-        
-        <el-table-column prop="title" label="文章标题" min-width="200">
-          <template #default="{ row }">
-            <div class="flex flex-col gap-1">
-              <span class="font-medium">{{ row.title }}</span>
-              <div class="flex gap-1">
-                <el-tag v-if="row.isTop" type="warning" size="small">置顶</el-tag>
-                <el-tag v-if="row.isHot" type="danger" size="small">热门</el-tag>
-              </div>
-            </div>
-          </template>
-        </el-table-column>
-
-        <el-table-column prop="category" label="分类" width="120">
-          <template #default="{ row }">
-            <el-tag :type="getCategoryType(row.category)">
-              {{ getCategoryName(row.category) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-
-        <el-table-column prop="author" label="作者" width="100" />
-
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)">
-              {{ getStatusName(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-
-        <el-table-column prop="viewCount" label="浏览量" width="100" />
-
-        <el-table-column prop="publishTime" label="发布时间" width="160">
-          <template #default="{ row }">
-            {{ formatDate(row.publishTime) }}
-          </template>
-        </el-table-column>
-
-        <el-table-column label="操作" width="240" fixed="right" align="center">
-          <template #default="{ row }">
-            <div class="flex flex-wrap justify-center gap-1">
-              <el-button
-                type="primary"
-                size="small"
-                @click="handleView(row)"
-                :icon="View"
-              >
-                查看
-              </el-button>
-              <el-button
-                type="success"
-                size="small"
-                @click="handleEdit(row)"
-                :icon="Edit"
-              >
-                编辑
-              </el-button>
-              <el-button
-                type="danger"
-                size="small"
-                @click="handleDelete(row)"
-                :icon="Delete"
-              >
-                删除
-              </el-button>
-              <el-button
-                type="info"
-                size="small"
-                @click="handleHide(row)"
-                :icon="Hide"
-              >
-                隐藏
-              </el-button>
-            </div>
-          </template>
-        </el-table-column>
-      </el-table>
+      />
 
       <!-- 分页 -->
-      <div class="flex justify-center p-4 border-t" style="border-color: var(--el-border-color);">
-        <el-pagination
-          v-model:current-page="pagination.currentPage"
-          v-model:page-size="pagination.pageSize"
+      <div class="flex justify-center p-4 border-t" style="border-color: var(--app-border);">
+        <n-pagination
+          :page="pagination.currentPage"
+          :page-size="pagination.pageSize"
+          :item-count="pagination.total"
           :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
+          show-size-picker
+          show-quick-jumper
+          @update:page="handleCurrentChange"
+          @update:page-size="handleSizeChange"
         />
       </div>
     </div>
@@ -167,27 +90,44 @@
     <!-- 批量操作 -->
     <div v-if="selectedArticles.length > 0" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 flex items-center gap-3 px-5 py-3 text-white rounded-lg shadow-lg z-50">
       <span class="text-sm">已选择 {{ selectedArticles.length }} 篇文章</span>
-      <el-button type="danger" @click="handleBatchDelete" :icon="Delete" size="small">
+      <n-button type="error" size="small" @click="handleBatchDelete">
+        <template #icon>
+          <n-icon><Delete /></n-icon>
+        </template>
         批量删除
-      </el-button>
-      <el-button type="success" @click="handleBatchPublish" :icon="Check" size="small">
+      </n-button>
+      <n-button type="success" size="small" @click="handleBatchPublish">
+        <template #icon>
+          <n-icon><Check /></n-icon>
+        </template>
         批量发布
-      </el-button>
+      </n-button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, h } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { 
-  Search, 
-  Plus, 
-  Refresh, 
-  View, 
-  Edit, 
-  Delete, 
+import {
+  NButton,
+  NInput,
+  NSelect,
+  NDataTable,
+  NPagination,
+  NTag,
+  NIcon,
+  useMessage,
+  useDialog
+} from 'naive-ui'
+import type { DataTableColumns, DataTableRowKey } from 'naive-ui'
+import {
+  Search,
+  Plus,
+  Refresh,
+  View,
+  Edit,
+  Delete,
   Check,
   Hide
 } from '@element-plus/icons-vue'
@@ -218,13 +158,19 @@ interface Pagination {
   total: number
 }
 
+type TagType = 'default' | 'primary' | 'info' | 'success' | 'warning' | 'error'
+
 // 路由
 const router = useRouter()
+
+// 消息与弹窗
+const message = useMessage()
+const dialog = useDialog()
 
 // 响应式数据
 const loading = ref(false)
 const articleList = ref<Article[]>([])
-const selectedArticles = ref<Article[]>([])
+const checkedRowKeys = ref<DataTableRowKey[]>([])
 
 const searchForm = reactive<SearchForm>({
   keyword: '',
@@ -239,9 +185,13 @@ const pagination = reactive<Pagination>({
 })
 
 // 计算属性
-const getCategoryType = (category: string) => {
-  const typeMap: Record<string, string> = {
-    tech: 'primary',
+const selectedArticles = computed(() =>
+  articleList.value.filter((item) => checkedRowKeys.value.includes(item.id))
+)
+
+const getCategoryType = (category: string): TagType => {
+  const typeMap: Record<string, TagType> = {
+    tech: 'info',
     product: 'success',
     news: 'info'
   }
@@ -257,11 +207,11 @@ const getCategoryName = (category: string) => {
   return nameMap[category] || category
 }
 
-const getStatusType = (status: string) => {
-  const typeMap: Record<string, string> = {
+const getStatusType = (status: string): TagType => {
+  const typeMap: Record<string, TagType> = {
     published: 'success',
     draft: 'warning',
-    offline: 'danger'
+    offline: 'error'
   }
   return typeMap[status] || 'default'
 }
@@ -285,7 +235,7 @@ const loadArticleList = async () => {
   try {
     // 模拟API调用
     await new Promise(resolve => setTimeout(resolve, 1000))
-    
+
     // 模拟数据
     const mockData: Article[] = [
       {
@@ -325,11 +275,12 @@ const loadArticleList = async () => {
         isHot: false
       }
     ]
-    
+
     articleList.value = mockData
     pagination.total = mockData.length
+    checkedRowKeys.value = []
   } catch (error) {
-    ElMessage.error('加载文章列表失败')
+    message.error('加载文章列表失败')
     console.error('加载文章列表失败:', error)
   } finally {
     loading.value = false
@@ -352,7 +303,7 @@ const handleAdd = () => {
 }
 
 const handleView = (row: Article) => {
-  ElMessage.info(`查看文章: ${row.title}`)
+  message.info(`查看文章: ${row.title}`)
   // TODO: 路由跳转到文章详情页面
 }
 
@@ -362,48 +313,36 @@ const handleEdit = (row: Article) => {
   window.open(url, '_blank')
 }
 
-const handleDelete = async (row: Article) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除文章"${row.title}"吗？`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    // TODO: 调用删除API
-    ElMessage.success('删除成功')
-    loadArticleList()
-  } catch {
-    // 用户取消删除
-  }
+const handleDelete = (row: Article) => {
+  dialog.warning({
+    title: '删除确认',
+    content: `确定要删除文章"${row.title}"吗？`,
+    positiveText: '确定',
+    negativeText: '取消',
+    onPositiveClick: async () => {
+      // TODO: 调用删除API
+      message.success('删除成功')
+      loadArticleList()
+    }
+  })
 }
 
-const handleHide = async (row: Article) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要隐藏文章"${row.title}"吗？`,
-      '隐藏确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'info'
-      }
-    )
-    
-    // TODO: 调用隐藏API
-    ElMessage.success('隐藏成功')
-    loadArticleList()
-  } catch {
-    // 用户取消隐藏
-  }
+const handleHide = (row: Article) => {
+  dialog.warning({
+    title: '隐藏确认',
+    content: `确定要隐藏文章"${row.title}"吗？`,
+    positiveText: '确定',
+    negativeText: '取消',
+    onPositiveClick: async () => {
+      // TODO: 调用隐藏API
+      message.success('隐藏成功')
+      loadArticleList()
+    }
+  })
 }
 
-const handleSelectionChange = (selection: Article[]) => {
-  selectedArticles.value = selection
+const handleCheckedRowKeysChange = (keys: DataTableRowKey[]) => {
+  checkedRowKeys.value = keys
 }
 
 const handleSizeChange = (size: number) => {
@@ -416,47 +355,150 @@ const handleCurrentChange = (page: number) => {
   loadArticleList()
 }
 
-const handleBatchDelete = async () => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除选中的 ${selectedArticles.value.length} 篇文章吗？`,
-      '批量删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    // TODO: 调用批量删除API
-    ElMessage.success('批量删除成功')
-    selectedArticles.value = []
-    loadArticleList()
-  } catch {
-    // 用户取消删除
-  }
+const handleBatchDelete = () => {
+  dialog.warning({
+    title: '批量删除确认',
+    content: `确定要删除选中的 ${selectedArticles.value.length} 篇文章吗？`,
+    positiveText: '确定',
+    negativeText: '取消',
+    onPositiveClick: async () => {
+      // TODO: 调用批量删除API
+      message.success('批量删除成功')
+      checkedRowKeys.value = []
+      loadArticleList()
+    }
+  })
 }
 
-const handleBatchPublish = async () => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要发布选中的 ${selectedArticles.value.length} 篇文章吗？`,
-      '批量发布确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'info'
-      }
-    )
-    
-    // TODO: 调用批量发布API
-    ElMessage.success('批量发布成功')
-    selectedArticles.value = []
-    loadArticleList()
-  } catch {
-    // 用户取消发布
-  }
+const handleBatchPublish = () => {
+  dialog.warning({
+    title: '批量发布确认',
+    content: `确定要发布选中的 ${selectedArticles.value.length} 篇文章吗？`,
+    positiveText: '确定',
+    negativeText: '取消',
+    onPositiveClick: async () => {
+      // TODO: 调用批量发布API
+      message.success('批量发布成功')
+      checkedRowKeys.value = []
+      loadArticleList()
+    }
+  })
 }
+
+// 表格列
+const columns = computed<DataTableColumns<Article>>(() => [
+  { type: 'selection' },
+  { title: 'ID', key: 'id', width: 80 },
+  {
+    title: '文章标题',
+    key: 'title',
+    minWidth: 200,
+    render(row) {
+      return h('div', { class: 'flex flex-col gap-1' }, [
+        h('span', { class: 'font-medium' }, row.title),
+        h('div', { class: 'flex gap-1' }, [
+          row.isTop
+            ? h(NTag, { type: 'warning', size: 'small' }, { default: () => '置顶' })
+            : null,
+          row.isHot
+            ? h(NTag, { type: 'error', size: 'small' }, { default: () => '热门' })
+            : null
+        ])
+      ])
+    }
+  },
+  {
+    title: '分类',
+    key: 'category',
+    width: 120,
+    render(row) {
+      return h(
+        NTag,
+        { type: getCategoryType(row.category) },
+        { default: () => getCategoryName(row.category) }
+      )
+    }
+  },
+  { title: '作者', key: 'author', width: 100 },
+  {
+    title: '状态',
+    key: 'status',
+    width: 100,
+    render(row) {
+      return h(
+        NTag,
+        { type: getStatusType(row.status) },
+        { default: () => getStatusName(row.status) }
+      )
+    }
+  },
+  { title: '浏览量', key: 'viewCount', width: 100 },
+  {
+    title: '发布时间',
+    key: 'publishTime',
+    width: 160,
+    render: (row) => formatDate(row.publishTime)
+  },
+  {
+    title: '操作',
+    key: 'actions',
+    width: 240,
+    fixed: 'right',
+    align: 'center',
+    render(row) {
+      return h('div', { class: 'flex flex-wrap justify-center gap-1' }, [
+        h(
+          NButton,
+          {
+            type: 'primary',
+            size: 'small',
+            onClick: () => handleView(row)
+          },
+          {
+            icon: () => h(NIcon, null, { default: () => h(View) }),
+            default: () => '查看'
+          }
+        ),
+        h(
+          NButton,
+          {
+            type: 'success',
+            size: 'small',
+            onClick: () => handleEdit(row)
+          },
+          {
+            icon: () => h(NIcon, null, { default: () => h(Edit) }),
+            default: () => '编辑'
+          }
+        ),
+        h(
+          NButton,
+          {
+            type: 'error',
+            size: 'small',
+            onClick: () => handleDelete(row)
+          },
+          {
+            icon: () => h(NIcon, null, { default: () => h(Delete) }),
+            default: () => '删除'
+          }
+        ),
+        h(
+          NButton,
+          {
+            type: 'info',
+            size: 'small',
+            onClick: () => handleHide(row)
+          },
+          {
+            icon: () => h(NIcon, null, { default: () => h(Hide) }),
+            default: () => '隐藏'
+          }
+        )
+      ])
+    }
+  }
+])
 
 // 生命周期
 onMounted(() => {

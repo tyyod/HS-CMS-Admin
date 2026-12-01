@@ -48,6 +48,11 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../views/tag/tagList.vue')
       },
       {
+        path: 'api-keys',
+        name: 'ApiKeys',
+        component: () => import('../views/apiKey/apiKeyList.vue')
+      },
+      {
         path: 'ebook',
         name: 'Ebook',
         component: { template: '<div class="welcome">电子书管理<br>这里可以管理电子书。</div>' }

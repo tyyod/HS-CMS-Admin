@@ -3,21 +3,23 @@
     <!-- 导航栏 -->
     <div class="navbar-section h-[60px] px-6 flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <el-button text @click="handleBack">
-          <el-icon size="26"><ArrowLeft /></el-icon>
-        </el-button>
+        <n-button text @click="handleBack">
+          <template #icon>
+            <n-icon size="26"><ArrowLeft /></n-icon>
+          </template>
+        </n-button>
       </div>
       <div class="flex items-center gap-4">
-        <el-avatar :size="32" class="cursor-pointer">
-          <el-icon><User /></el-icon>
-        </el-avatar>
+        <n-avatar :size="32" round class="cursor-pointer">
+          <n-icon><User /></n-icon>
+        </n-avatar>
       </div>
     </div>
 
     <!-- 编辑区域 -->
-    <div 
-      class="editor-content-wrapper" 
-      :class="{ 'toolbar-sticky-active': isToolbarSticky }" 
+    <div
+      class="editor-content-wrapper"
+      :class="{ 'toolbar-sticky-active': isToolbarSticky }"
       :style="{ '--toolbar-height': toolbarHeight + 'px' }"
       ref="editorWrapperRef"
     >
@@ -26,8 +28,8 @@
 
       <!-- 标题输入 -->
       <div class="title-section p-6 flex items-center gap-4 border-b">
-        <el-input
-          v-model="articleTitle"
+        <n-input
+          v-model:value="articleTitle"
           placeholder="请输入文章标题 (2~30个字)"
           class="flex-1 title-input"
           @input="handleTitleInput"
@@ -52,17 +54,17 @@
 
       <!-- 标签、作者等选项区域 -->
       <div class="meta-section p-6 border-t" ref="metaSectionRef">
-        <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
+        <n-form ref="formRef" :model="formData" :rules="formRules" label-placement="left" label-width="80px">
           <div class="flex flex-col gap-8">
             <!-- 封面图 -->
-            <el-form-item label="展示封面" prop="cover_url" class="meta-form-item cover-form-item">
+            <n-form-item label="展示封面" path="cover_url" class="meta-form-item cover-form-item">
               <div class="cover-upload-wrapper">
                 <!-- 封面类型选择 -->
                 <div class="cover-type-selector">
-                  <el-radio-group v-model="formData.cover_type" class="cover-radio-group">
-                    <el-radio :value="2">单图</el-radio>
-                    <el-radio :value="1">无封面</el-radio>
-                  </el-radio-group>
+                  <n-radio-group v-model:value="formData.cover_type" class="cover-radio-group">
+                    <n-radio :value="2">单图</n-radio>
+                    <n-radio :value="1">无封面</n-radio>
+                  </n-radio-group>
                 </div>
 
                 <!-- 图片上传区域 -->
@@ -70,30 +72,30 @@
                   <div class="cover-images-content">
                     <div class="cover-images-container">
                       <div class="cover-image-item">
-                        <el-upload
+                        <n-upload
                           class="cover-uploader"
                           :show-file-list="false"
                           :before-upload="beforeCoverUpload"
-                          :http-request="handleCoverUpload"
+                          :custom-request="handleCoverUpload"
                           accept="image/*"
                         >
                           <div v-if="formData.cover_url" class="cover-preview">
                             <img :src="formData.cover_url" alt="封面图预览" />
                             <div class="cover-mask">
-                              <el-button text size="small" @click.stop="handleRemoveCover">删除</el-button>
-                              <el-button text size="small" @click.stop="handlePreviewCover">预览</el-button>
+                              <n-button text size="small" @click.stop="handleRemoveCover">删除</n-button>
+                              <n-button text size="small" @click.stop="handlePreviewCover">预览</n-button>
                             </div>
                           </div>
                           <div v-else class="cover-add">
-                            <el-icon class="cover-add-icon"><Plus /></el-icon>
+                            <n-icon class="cover-add-icon" size="28"><Plus /></n-icon>
                           </div>
-                        </el-upload>
+                        </n-upload>
                       </div>
                     </div>
 
                     <!-- 预览按钮 -->
                     <div v-if="hasCoverImages" class="cover-preview-btn">
-                      <el-button text size="small" @click="handlePreviewCover">预览</el-button>
+                      <n-button text size="small" @click="handlePreviewCover">预览</n-button>
                     </div>
                   </div>
                 </div>
@@ -103,188 +105,181 @@
                   优质的封面有利于推荐，格式支持JPEG、PNG
                 </div>
               </div>
-            </el-form-item>
+            </n-form-item>
 
             <!-- 标签选择 -->
-            <el-form-item label="标签" prop="tag_ids" class="meta-form-item tag-form-item">
-              <el-select
-                v-model="formData.tag_ids"
+            <n-form-item label="标签" path="tag_ids" class="meta-form-item tag-form-item">
+              <n-select
+                v-model:value="formData.tag_ids"
                 multiple
                 filterable
-                allow-create
+                tag
                 default-first-option
                 placeholder="请选择或输入标签"
                 class="tag-select"
-                @change="handleTagsChange"
-              >
-                <el-option
-                  v-for="tag in tagOptions"
-                  :key="tag.id"
-                  :label="tag.name"
-                  :value="tag.id"
-                />
-              </el-select>
-            </el-form-item>
+                :options="tagSelectOptions"
+                @update:value="handleTagsChange"
+              />
+            </n-form-item>
 
             <!-- 分类选择 -->
-            <el-form-item label="分类" prop="category_id" class="meta-form-item category-form-item">
-              <el-select
-                v-model="formData.category_id"
+            <n-form-item label="分类" path="category_id" class="meta-form-item category-form-item">
+              <n-select
+                v-model:value="formData.category_id"
                 filterable
                 placeholder="请选择分类"
                 class="category-select"
-              >
-                <el-option
-                  v-for="category in categoryOptions"
-                  :key="category.id"
-                  :label="category.name"
-                  :value="category.id"
-                />
-              </el-select>
-            </el-form-item>
+                :options="categorySelectOptions"
+              />
+            </n-form-item>
 
             <!-- 文章类型（原创/转载） -->
-            <el-form-item label="文章类型" prop="post_type" class="meta-form-item post-type-form-item">
-              <el-radio-group v-model="formData.post_type" class="post-type-radio-group">
-                <el-radio :value="0">原创</el-radio>
-                <el-radio :value="1">转载</el-radio>
-              </el-radio-group>
-            </el-form-item>
+            <n-form-item label="文章类型" path="post_type" class="meta-form-item post-type-form-item">
+              <n-radio-group v-model:value="formData.post_type" class="post-type-radio-group">
+                <n-radio :value="0">原创</n-radio>
+                <n-radio :value="1">转载</n-radio>
+              </n-radio-group>
+            </n-form-item>
 
             <!-- 作者选择（仅原创时显示） -->
-            <el-form-item 
+            <n-form-item
               v-if="formData.post_type === 0"
-              label="作者" 
-              prop="author_id" 
+              label="作者"
+              path="author_id"
               class="meta-form-item author-form-item"
             >
-              <el-select
-                v-model="formData.author_id"
+              <n-select
+                v-model:value="formData.author_id"
                 filterable
                 clearable
                 placeholder="请选择作者"
                 class="author-select"
-              >
-                <el-option
-                  v-for="author in authorOptions"
-                  :key="author.id"
-                  :label="author.name"
-                  :value="author.id"
-                >
-                  <div class="author-option">
-                    <el-avatar :src="author.avatar" :size="20" class="author-avatar">
-                      <el-icon><User /></el-icon>
-                    </el-avatar>
-                    <span class="author-name">{{ author.name }}</span>
-                  </div>
-                </el-option>
-              </el-select>
-            </el-form-item>
+                :options="authorSelectOptions"
+                :render-label="renderAuthorLabel"
+              />
+            </n-form-item>
 
             <!-- 原作者（仅转载时显示） -->
-            <el-form-item 
+            <n-form-item
               v-if="formData.post_type === 1"
-              label="原作者" 
-              prop="original_author_name" 
+              label="原作者"
+              path="original_author_name"
               class="meta-form-item original-author-form-item"
             >
-              <el-input
-                v-model="formData.original_author_name"
+              <n-input
+                v-model:value="formData.original_author_name"
                 placeholder="请输入原作者"
                 class="original-author-input"
               />
-            </el-form-item>
+            </n-form-item>
 
             <!-- 原文链接（仅转载时显示） -->
-            <el-form-item 
+            <n-form-item
               v-if="formData.post_type === 1"
-              label="原文链接" 
-              prop="original_url" 
+              label="原文链接"
+              path="original_url"
               class="meta-form-item original-url-form-item"
             >
-              <el-input
-                v-model="formData.original_url"
+              <n-input
+                v-model:value="formData.original_url"
                 placeholder="请输入原文链接"
                 class="original-url-input"
               />
-            </el-form-item>
+            </n-form-item>
           </div>
-        </el-form>
+        </n-form>
       </div>
 
     </div>
 
     <!-- 封面图预览对话框 -->
-    <el-dialog
-      v-model="coverPreviewVisible"
+    <n-modal
+      v-model:show="coverPreviewVisible"
+      preset="card"
       title="封面图预览"
-      width="600px"
-      :close-on-click-modal="true"
+      style="width: 600px"
+      :mask-closable="true"
     >
       <div class="cover-preview-dialog">
         <img v-if="coverPreviewUrl" :src="coverPreviewUrl" alt="封面图预览" />
         <div v-else class="no-preview">暂无预览</div>
       </div>
-    </el-dialog>
+    </n-modal>
 
     <!-- 底部栏 -->
     <div class="footer-section">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-4">
-          <el-checkbox v-model="autoSave" disabled>草稿将自动保存</el-checkbox>
+          <n-checkbox v-model:checked="autoSave" disabled>草稿将自动保存</n-checkbox>
           <span>共{{ contentLength }}字</span>
-          <el-button 
-            text 
+          <n-button
+            text
             @click="handleSettingsButtonClick"
           >
             {{ isInSettingsArea ? '回到顶部' : '发文设置' }}
-            <el-icon class="ml-1">
+            <n-icon class="ml-1">
               <ArrowUp v-if="isInSettingsArea" />
               <ArrowDown v-else />
-            </el-icon>
-          </el-button>
+            </n-icon>
+          </n-button>
         </div>
         <div class="flex items-center gap-3">
-          <el-button @click="handlePreview">预览</el-button>
-          <el-button @click="handleSchedulePublish">定时发布</el-button>
-          <el-button type="primary" @click="handlePreviewAndPublish">预览并发布</el-button>
+          <n-button @click="handlePreview">预览</n-button>
+          <n-button @click="handleSchedulePublish">定时发布</n-button>
+          <n-button type="primary" @click="handlePreviewAndPublish">预览并发布</n-button>
         </div>
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
-import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue';
+<script setup lang="ts">
+import { ref, computed, onMounted, onUnmounted, nextTick, watch, h } from 'vue';
 import { useRouter } from 'vue-router';
-import { ElButton, ElIcon, ElAvatar, ElInput, ElCheckbox, ElDropdown, ElDropdownMenu, ElDropdownItem, ElSelect, ElOption, ElForm, ElFormItem, ElMessage, ElUpload, ElRadioGroup, ElRadio, ElDialog } from 'element-plus';
+import {
+  NButton,
+  NIcon,
+  NAvatar,
+  NInput,
+  NCheckbox,
+  NSelect,
+  NForm,
+  NFormItem,
+  NUpload,
+  NRadioGroup,
+  NRadio,
+  NModal,
+  useMessage
+} from 'naive-ui';
+import type { FormInst, FormRules, UploadCustomRequestOptions } from 'naive-ui';
 import { ArrowLeft, ArrowDown, ArrowUp, User, Plus } from '@element-plus/icons-vue';
 import EditorToolbar from '@/components/editor/EditorToolbar.vue';
 import TiptapEditor from '@/components/editor/TiptapEditor.vue';
-import { getTagList } from '@/api/tag';
-import { getAuthorList } from '@/api/author';
-import { getCategoryList } from '@/api/article';
+import { getTagList } from '../../api/tag';
+import { getAuthorList } from '../../api/author';
+import { getCategoryList } from '../../api/article';
 
 const router = useRouter();
+const message = useMessage();
 
 const articleTitle = ref('');
 const articleContent = ref('');
 const autoSave = ref(true);
-const editorRef = ref(null);
-const editorWrapperRef = ref(null);
-const toolbarRef = ref(null);
-const metaSectionRef = ref(null);
-const formRef = ref(null);
+const editorRef = ref<any>(null);
+const editorWrapperRef = ref<any>(null);
+const toolbarRef = ref<any>(null);
+const metaSectionRef = ref<any>(null);
+const formRef = ref<FormInst | null>(null);
 const isToolbarSticky = ref(false);
 const toolbarHeight = ref(60); // 默认工具栏高度
 const isInSettingsArea = ref(false);
-const editorInstance = ref(null);
+const editorInstance = ref<any>(null);
 
 // 表单数据
 const formData = ref({
-  tag_ids: [],
-  author_id: null,
-  category_id: null,
+  tag_ids: [] as Array<string | number>,
+  author_id: null as number | null,
+  category_id: null as number | null,
   cover_type: 2, // 1: 无封面, 2: 单图
   cover_url: '',
   post_type: 0, // 0: 原创, 1: 转载
@@ -297,8 +292,8 @@ const coverPreviewVisible = ref(false);
 const coverPreviewUrl = ref('');
 
 // 表单验证规则（根据文章类型动态变化）
-const formRules = computed(() => {
-  const rules = {
+const formRules = computed<FormRules>(() => {
+  const rules: FormRules = {
     tag_ids: [
       { required: true, message: '请选择至少一个标签', trigger: 'change', type: 'array', min: 1 }
     ],
@@ -324,11 +319,11 @@ const formRules = computed(() => {
     ];
     rules.original_url = [
       { required: true, message: '请输入原文链接', trigger: 'blur' },
-      { 
-        type: 'url', 
-        message: '请输入有效的链接地址', 
+      {
+        type: 'url',
+        message: '请输入有效的链接地址',
         trigger: 'blur',
-        transform(value) {
+        transform(value: string) {
           // 如果用户没有输入协议，自动添加 http://
           if (value && !value.match(/^https?:\/\//)) {
             return 'http://' + value;
@@ -343,9 +338,33 @@ const formRules = computed(() => {
 });
 
 // 标签、作者、分类选项
-const tagOptions = ref([]);
-const authorOptions = ref([]);
-const categoryOptions = ref([]);
+const tagOptions = ref<any[]>([]);
+const authorOptions = ref<any[]>([]);
+const categoryOptions = ref<any[]>([]);
+
+// Naive UI 选择器选项（label/value 结构）
+const tagSelectOptions = computed(() =>
+  tagOptions.value.map((tag: any) => ({ label: tag.name, value: tag.id }))
+);
+const categorySelectOptions = computed(() =>
+  categoryOptions.value.map((category: any) => ({ label: category.name, value: category.id }))
+);
+const authorSelectOptions = computed(() =>
+  authorOptions.value.map((author: any) => ({ label: author.name, value: author.id }))
+);
+
+// 作者下拉项自定义渲染：头像 + 名称
+const renderAuthorLabel = (option: any) => {
+  const author = authorOptions.value.find((a: any) => a.id === option.value);
+  return h('div', { class: 'author-option' }, [
+    h(
+      NAvatar,
+      { src: author?.avatar || '', size: 20, round: true, class: 'author-avatar' },
+      { default: () => h(NIcon, null, { default: () => h(User) }) }
+    ),
+    h('span', { class: 'author-name' }, option.label)
+  ]);
+};
 
 // 加载标签列表
 const loadTags = async () => {
@@ -380,22 +399,22 @@ const loadCategories = async () => {
 // 处理工具栏吸顶和检测设置区域
 const handleScroll = () => {
   if (!editorWrapperRef.value || !toolbarRef.value) return;
-  
+
   const wrapperRect = editorWrapperRef.value.getBoundingClientRect();
   // 获取工具栏元素（可能是组件实例或DOM元素）
   const toolbarEl = toolbarRef.value.$el || toolbarRef.value;
   if (!toolbarEl) return;
-  
+
   const toolbarRect = toolbarEl.getBoundingClientRect();
-  
+
   // 更新工具栏高度
   if (toolbarRect.height > 0) {
     toolbarHeight.value = toolbarRect.height;
   }
-  
+
   // 当编辑区域到达顶部且工具栏也到达顶部时，设置为吸顶状态
   isToolbarSticky.value = wrapperRect.top <= 0 && toolbarRect.top <= 0;
-  
+
   // 检测是否在设置区域（标签、作者等选项区域）
   // 当页面滚动到顶部时，显示"发文设置"按钮
   const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
@@ -415,7 +434,7 @@ onMounted(async () => {
   loadTags();
   loadAuthors();
   loadCategories();
-  
+
   // 等待 DOM 渲染完成后计算工具栏高度
   await nextTick();
   if (toolbarRef.value) {
@@ -427,8 +446,8 @@ onMounted(async () => {
       }
     }
   }
-  
-  
+
+
   // 监听滚动事件
   window.addEventListener('scroll', handleScroll, { passive: true });
 });
@@ -462,25 +481,20 @@ const handleBack = () => {
   router.back();
 };
 
-const handlePublishCommand = (command) => {
-  console.log('Publish command:', command);
-  // 处理发布相关操作
-};
-
 const handleTitleInput = () => {
   // 标题输入处理
 };
 
 // 处理编辑器就绪事件
-const handleEditorReady = (editor) => {
+const handleEditorReady = (editor: any) => {
   editorInstance.value = editor;
 };
 
 // 处理标签变化（处理新创建的标签）
-const handleTagsChange = (value) => {
+const handleTagsChange = (value: Array<string | number>) => {
   // 如果包含字符串（新创建的标签），可以在这里处理
   // 例如：创建新标签并更新 formData.tag_ids
-  const newTags = value.filter(v => typeof v === 'string');
+  const newTags = value.filter((v) => typeof v === 'string');
   if (newTags.length > 0) {
     // 这里可以调用创建标签的API
     console.log('新创建的标签:', newTags);
@@ -488,54 +502,66 @@ const handleTagsChange = (value) => {
 };
 
 // 封面图上传前验证
-const beforeCoverUpload = (file) => {
+const beforeCoverUpload = (data: { file: UploadCustomRequestOptions['file'] }) => {
+  const file = data.file.file;
+  if (!file) return false;
+
   const isImage = file.type.startsWith('image/');
   const isLt5M = file.size / 1024 / 1024 < 5;
 
   if (!isImage) {
-    ElMessage.error('只能上传图片文件！');
+    message.error('只能上传图片文件！');
     return false;
   }
   if (!isLt5M) {
-    ElMessage.error('图片大小不能超过 5MB！');
+    message.error('图片大小不能超过 5MB！');
     return false;
   }
   return true;
 };
 
 // 处理封面图上传
-const handleCoverUpload = async (options) => {
-  const { file } = options;
-  
+const handleCoverUpload = async (options: UploadCustomRequestOptions) => {
+  const { file, onFinish, onError } = options;
+  const rawFile = file.file;
+  if (!rawFile) {
+    onError();
+    return;
+  }
+
   // 这里可以调用实际上传API
   // 目前先使用FileReader转换为base64或blob URL作为临时方案
   const reader = new FileReader();
-  reader.onload = (e) => {
+  reader.onload = () => {
     // 使用base64作为临时方案，实际项目中应该上传到服务器后获取URL
-    formData.value.cover_url = e.target.result;
-    ElMessage.success('封面图上传成功');
+    formData.value.cover_url = reader.result as string;
+    message.success('封面图上传成功');
+    onFinish();
   };
   reader.onerror = () => {
-    ElMessage.error('图片读取失败');
+    message.error('图片读取失败');
+    onError();
   };
-  reader.readAsDataURL(file);
-  
+  reader.readAsDataURL(rawFile);
+
   // 如果后续有上传API，可以这样实现：
   // try {
   //   const uploadFormData = new FormData();
-  //   uploadFormData.append('file', file);
+  //   uploadFormData.append('file', rawFile);
   //   const res = await uploadImage(uploadFormData);
   //   formData.value.cover_url = res.data.url;
-  //   ElMessage.success('封面图上传成功');
+  //   message.success('封面图上传成功');
+  //   onFinish();
   // } catch (error) {
-  //   ElMessage.error('封面图上传失败');
+  //   message.error('封面图上传失败');
+  //   onError();
   // }
 };
 
 // 删除封面图
 const handleRemoveCover = () => {
   formData.value.cover_url = '';
-  ElMessage.info('已删除封面图');
+  message.info('已删除封面图');
 };
 
 // 预览封面图
@@ -569,10 +595,10 @@ watch(() => formData.value.post_type, (newType) => {
     // 切换到转载时，清空作者ID
     formData.value.author_id = null;
   }
-  // 清除相关字段的验证错误
+  // 清除相关字段的验证错误（Naive 无按字段清理 API，整体重置校验）
   if (formRef.value) {
     nextTick(() => {
-      formRef.value?.clearValidate(['author_id', 'original_author_name', 'original_url']);
+      formRef.value?.restoreValidation();
     });
   }
 });
@@ -603,12 +629,12 @@ const handleSchedulePublish = () => {
 // 验证表单
 const validateForm = async () => {
   if (!formRef.value) return false;
-  
+
   try {
     await formRef.value.validate();
     return true;
   } catch (error) {
-    ElMessage.warning('请完善必填信息');
+    message.warning('请完善必填信息');
     // 滚动到设置区域
     if (metaSectionRef.value) {
       metaSectionRef.value.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -620,21 +646,21 @@ const validateForm = async () => {
 const handlePreviewAndPublish = async () => {
   // 验证标题
   if (!articleTitle.value || articleTitle.value.length < 2) {
-    ElMessage.warning('请输入文章标题（至少2个字）');
+    message.warning('请输入文章标题（至少2个字）');
     return;
   }
-  
+
   // 验证内容
   if (!articleContent.value || articleContent.value.trim() === '') {
-    ElMessage.warning('请输入文章内容');
+    message.warning('请输入文章内容');
     return;
   }
-  
+
   // 验证必填字段
   if (!await validateForm()) {
     return;
   }
-  
+
   console.log('Preview and publish', {
     title: articleTitle.value,
     content: articleContent.value,
@@ -707,7 +733,7 @@ const handlePreviewAndPublish = async () => {
 .meta-label {
   min-width: 60px;
   font-size: 16px;
-  color: var(--el-text-color-regular);
+  color: var(--app-text-regular);
 }
 
 /* 表单样式 */
@@ -716,25 +742,27 @@ const handlePreviewAndPublish = async () => {
 }
 
 /* 确保表单元素字号正常 */
-.meta-form-item :deep(.el-input__inner),
-.meta-form-item :deep(.el-select__placeholder),
-.meta-form-item :deep(.el-select__selected-item),
-.meta-form-item :deep(.el-option) {
+.meta-form-item :deep(.n-input__input-el),
+.meta-form-item :deep(.n-base-selection-input),
+.meta-form-item :deep(.n-base-selection-placeholder),
+.meta-form-item :deep(.n-base-selection-label),
+.meta-form-item :deep(.n-base-select-option),
+.meta-form-item :deep(.n-tag) {
   font-size: 16px;
 }
 
-.meta-form-item :deep(.el-form-item__label) {
+.meta-form-item :deep(.n-form-item-label) {
   min-width: 80px;
   font-size: 16px;
-  color: var(--el-text-color-regular);
+  color: var(--app-text-regular);
 }
 
-.meta-form-item :deep(.el-form-item__content) {
+.meta-form-item :deep(.n-form-item-blank) {
   flex: 1;
 }
 
 /* 标签选择组件样式 */
-.tag-form-item :deep(.el-form-item__content) {
+.tag-form-item :deep(.n-form-item-blank) {
   flex: 0 0 auto;
 }
 
@@ -744,7 +772,7 @@ const handlePreviewAndPublish = async () => {
 }
 
 /* 作者选择组件样式 */
-.author-form-item :deep(.el-form-item__content) {
+.author-form-item :deep(.n-form-item-blank) {
   flex: 0 0 auto;
 }
 
@@ -754,7 +782,7 @@ const handlePreviewAndPublish = async () => {
 }
 
 /* 分类选择组件样式 */
-.category-form-item :deep(.el-form-item__content) {
+.category-form-item :deep(.n-form-item-blank) {
   flex: 0 0 auto;
 }
 
@@ -768,18 +796,18 @@ const handlePreviewAndPublish = async () => {
   margin-bottom: 0;
 }
 
-.post-type-form-item :deep(.el-form-item) {
+.post-type-form-item :deep(.n-form-item) {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
 }
 
-.post-type-form-item :deep(.el-form-item__label) {
+.post-type-form-item :deep(.n-form-item-label) {
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.post-type-form-item :deep(.el-form-item__content) {
+.post-type-form-item :deep(.n-form-item-blank) {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -793,7 +821,7 @@ const handlePreviewAndPublish = async () => {
   white-space: nowrap;
 }
 
-.post-type-radio-group :deep(.el-radio) {
+.post-type-radio-group :deep(.n-radio) {
   margin-right: 0;
   white-space: nowrap;
   flex-shrink: 0;
@@ -804,14 +832,14 @@ const handlePreviewAndPublish = async () => {
   margin-top: 8px;
 }
 
-.original-author-form-item :deep(.el-form-item__label) {
+.original-author-form-item :deep(.n-form-item-label) {
   width: 90px !important;
   min-width: 90px;
   white-space: nowrap;
   padding-right: 8px;
 }
 
-.original-author-form-item :deep(.el-form-item__content) {
+.original-author-form-item :deep(.n-form-item-blank) {
   flex: 0 0 auto;
 }
 
@@ -825,14 +853,14 @@ const handlePreviewAndPublish = async () => {
   margin-top: 8px;
 }
 
-.original-url-form-item :deep(.el-form-item__label) {
+.original-url-form-item :deep(.n-form-item-label) {
   width: 90px !important;
   min-width: 90px;
   white-space: nowrap;
   padding-right: 8px;
 }
 
-.original-url-form-item :deep(.el-form-item__content) {
+.original-url-form-item :deep(.n-form-item-blank) {
   flex: 0 0 auto;
 }
 
@@ -841,7 +869,7 @@ const handlePreviewAndPublish = async () => {
   max-width: 100%;
 }
 
-.author-select :deep(.el-select__wrapper) {
+.author-select :deep(.n-base-selection) {
   min-height: 32px;
 }
 
@@ -868,7 +896,7 @@ const handlePreviewAndPublish = async () => {
   width: 100%;
 }
 
-.cover-form-item :deep(.el-form-item__content) {
+.cover-form-item :deep(.n-form-item-blank) {
   flex: 1;
 }
 
@@ -882,7 +910,7 @@ const handlePreviewAndPublish = async () => {
   gap: 16px;
 }
 
-.cover-radio-group :deep(.el-radio) {
+.cover-radio-group :deep(.n-radio) {
   margin-right: 0;
 }
 
@@ -915,7 +943,7 @@ const handlePreviewAndPublish = async () => {
   height: 100%;
 }
 
-.cover-uploader :deep(.el-upload) {
+.cover-uploader :deep(.n-upload-trigger) {
   width: 100%;
   height: 100%;
   border: 1px dashed #d9d9d9;
@@ -930,8 +958,8 @@ const handlePreviewAndPublish = async () => {
   background-color: #fafafa;
 }
 
-.cover-uploader :deep(.el-upload:hover) {
-  border-color: var(--el-color-primary);
+.cover-uploader :deep(.n-upload-trigger:hover) {
+  border-color: var(--app-primary);
 }
 
 .cover-add {
@@ -984,11 +1012,11 @@ const handlePreviewAndPublish = async () => {
   opacity: 1;
 }
 
-.cover-mask :deep(.el-button) {
+.cover-mask :deep(.n-button) {
   color: #ffffff;
 }
 
-.cover-mask :deep(.el-button:hover) {
+.cover-mask :deep(.n-button:hover) {
   background-color: rgba(255, 255, 255, 0.2);
 }
 
@@ -1002,7 +1030,7 @@ const handlePreviewAndPublish = async () => {
 .cover-tip {
   margin-top: 12px;
   font-size: 16px;
-  color: var(--el-text-color-secondary);
+  color: var(--app-text-secondary);
   line-height: 1.5;
 }
 
@@ -1022,18 +1050,18 @@ const handlePreviewAndPublish = async () => {
 
 .no-preview {
   text-align: center;
-  color: var(--el-text-color-secondary);
+  color: var(--app-text-secondary);
   padding: 40px;
 }
 
 /* Dark 模式封面图上传样式 */
-.dark .cover-uploader :deep(.el-upload) {
+.dark .cover-uploader :deep(.n-upload-trigger) {
   border-color: #404040;
   background-color: #2a2a2a;
 }
 
-.dark .cover-uploader :deep(.el-upload:hover) {
-  border-color: var(--el-color-primary);
+.dark .cover-uploader :deep(.n-upload-trigger:hover) {
+  border-color: var(--app-primary);
 }
 
 .dark .cover-add-icon {
@@ -1065,18 +1093,20 @@ const handlePreviewAndPublish = async () => {
 }
 
 /* 标题输入框样式 */
-.title-input :deep(.el-input__wrapper) {
-  box-shadow: none;
-  border: none;
+.title-input {
+  background-color: transparent;
   font-size: 24px;
   font-weight: 500;
-  background-color: transparent;
+  --n-border: none;
+  --n-border-hover: none;
+  --n-border-focus: none;
+  --n-box-shadow-focus: none;
 }
 
-.title-input :deep(.el-input__inner) {
+.title-input :deep(.n-input__input-el) {
   font-size: 24px;
   font-weight: 500;
-  color: var(--el-text-color-primary);
+  color: var(--app-text-primary);
 }
 
 /* 导航栏背景 - Light 模式 */
@@ -1093,4 +1123,3 @@ const handlePreviewAndPublish = async () => {
 }
 
 </style>
-

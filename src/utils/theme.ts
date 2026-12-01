@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
 
 // 主题类型
 export type ThemeMode = 'light' | 'dark'
@@ -53,6 +53,9 @@ export function setTheme(theme: ThemeMode) {
 export function initTheme() {
   applyTheme(themeMode.value)
 }
+
+// 是否暗色（供 Naive NConfigProvider 使用）
+export const isDark = computed(() => themeMode.value === 'dark')
 
 // 导出主题状态
 export { themeMode }

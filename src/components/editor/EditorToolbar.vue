@@ -1,146 +1,117 @@
 <template>
   <div class="editor-toolbar">
     <div class="toolbar-group">
-      <el-button text @click="handleUndo" title="撤销">
-        <ArrowBackUp :size="24" />
-      </el-button>
-      <el-button text @click="handleRedo" title="重做">
-        <ArrowForwardUp :size="24" />
-      </el-button>
+      <n-button text @click="handleUndo" title="撤销">
+        <template #icon><n-icon :size="24"><ArrowBackUp /></n-icon></template>
+      </n-button>
+      <n-button text @click="handleRedo" title="重做">
+        <template #icon><n-icon :size="24"><ArrowForwardUp /></n-icon></template>
+      </n-button>
       <div class="toolbar-divider"></div>
-      <el-button text @click="handleHeading" title="标题 (H1/H2)">
-        <IconHeading :size="24" />
-      </el-button>
-      <el-button 
-        text 
-        @click="handleBold" 
+      <n-button text @click="handleHeading" title="标题 (H1/H2)">
+        <template #icon><n-icon :size="24"><IconHeading /></n-icon></template>
+      </n-button>
+      <n-button
+        text
+        @click="handleBold"
         title="加粗"
         :class="{ 'is-active': isBold }"
       >
-        <IconBold :size="24" />
-      </el-button>
-      <el-button 
-        text 
-        @click="handleItalic" 
+        <template #icon><n-icon :size="24"><IconBold /></n-icon></template>
+      </n-button>
+      <n-button
+        text
+        @click="handleItalic"
         title="斜体"
         :class="{ 'is-active': isItalic }"
       >
-        <IconItalic :size="24" />
-      </el-button>
-      <el-button 
-        text 
-        @click="handleUnderline" 
+        <template #icon><n-icon :size="24"><IconItalic /></n-icon></template>
+      </n-button>
+      <n-button
+        text
+        @click="handleUnderline"
         title="下划线"
         :class="{ 'is-active': isUnderline }"
       >
-        <Icon icon="fluent:text-underline-20-filled" style="width: 24px; height: 24px;" />
-      </el-button>
-      <el-button 
-        text 
-        @click="handleStrikethrough" 
+        <template #icon>
+          <n-icon :size="24">
+            <Icon icon="fluent:text-underline-20-filled" style="width: 24px; height: 24px;" />
+          </n-icon>
+        </template>
+      </n-button>
+      <n-button
+        text
+        @click="handleStrikethrough"
         title="删除线"
         :class="{ 'is-active': isStrike }"
       >
-        <IconStrikethrough :size="24" />
-      </el-button>
-      <el-button 
-        text 
-        @click="handleQuote" 
+        <template #icon><n-icon :size="24"><IconStrikethrough /></n-icon></template>
+      </n-button>
+      <n-button
+        text
+        @click="handleQuote"
         title="引用"
         :class="{ 'is-active': isBlockquote }"
       >
-        <Icon icon="carbon:quotes" style="width: 24px; height: 24px;" />
-      </el-button>
-      <el-dropdown trigger="click" @command="handleListCommand">
-        <el-button 
-          text 
+        <template #icon>
+          <n-icon :size="24">
+            <Icon icon="carbon:quotes" style="width: 24px; height: 24px;" />
+          </n-icon>
+        </template>
+      </n-button>
+      <n-dropdown trigger="click" :options="listOptions" @select="handleListCommand">
+        <n-button
+          text
           title="列表"
           :class="{ 'is-active': isBulletList || isOrderedList }"
         >
-          <IconList :size="24" />
-        </el-button>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="bullet">
-              <div class="dropdown-item">
-                <IconList :size="20" />
-                <span>无序列表</span>
-              </div>
-            </el-dropdown-item>
-            <el-dropdown-item command="ordered">
-              <div class="dropdown-item">
-                <el-icon :size="20"><FormatListNumberedRound /></el-icon>
-                <span>有序列表</span>
-              </div>
-            </el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
-      <el-button text @click="handleLink" title="链接">
-        <IconLink :size="24" />
-      </el-button>
-      <el-dropdown trigger="click" @command="handleCodeCommand">
-        <el-button 
-          text 
+          <template #icon><n-icon :size="24"><IconList /></n-icon></template>
+        </n-button>
+      </n-dropdown>
+      <n-button text @click="handleLink" title="链接">
+        <template #icon><n-icon :size="24"><IconLink /></n-icon></template>
+      </n-button>
+      <n-dropdown trigger="click" :options="codeOptions" @select="handleCodeCommand">
+        <n-button
+          text
           title="代码"
           :class="{ 'is-active': isCode || isCodeBlock }"
         >
-          <IconCode :size="24" />
-        </el-button>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="inline">
-              <div class="dropdown-item">
-                <IconCode :size="20" />
-                <span>行内代码</span>
-              </div>
-            </el-dropdown-item>
-            <el-dropdown-item command="block">
-              <div class="dropdown-item">
-                <IconBraces :size="20" />
-                <span>代码块</span>
-              </div>
-            </el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
-      <el-button text @click="handleImage" title="图片">
-        <el-icon :size="24"><Picture /></el-icon>
-      </el-button>
-      <el-button 
-        text 
-        @click="handleTable" 
+          <template #icon><n-icon :size="24"><IconCode /></n-icon></template>
+        </n-button>
+      </n-dropdown>
+      <n-button text @click="handleImage" title="图片">
+        <template #icon><n-icon :size="24"><Picture /></n-icon></template>
+      </n-button>
+      <n-button
+        text
+        @click="handleTable"
         title="表格"
         :disabled="isInTable"
       >
-        <el-icon :size="24"><Grid /></el-icon>
-      </el-button>
-      <el-button text @click="handleEmoji" title="表情">
-        <Icon icon="fluent:emoji-28-regular" style="width: 24px; height: 24px;" />
-      </el-button>
-      <el-dropdown trigger="click" @command="handleMoreCommand">
-        <el-button text title="更多">
-          <el-icon :size="24"><More /></el-icon>
-        </el-button>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="document">
-              <div class="dropdown-item">
-                <el-icon :size="20"><Document /></el-icon>
-                <span>文档</span>
-              </div>
-            </el-dropdown-item>
-          </el-dropdown-menu>
+        <template #icon><n-icon :size="24"><Grid /></n-icon></template>
+      </n-button>
+      <n-button text @click="handleEmoji" title="表情">
+        <template #icon>
+          <n-icon :size="24">
+            <Icon icon="fluent:emoji-28-regular" style="width: 24px; height: 24px;" />
+          </n-icon>
         </template>
-      </el-dropdown>
+      </n-button>
+      <n-dropdown trigger="click" :options="moreOptions" @select="handleMoreCommand">
+        <n-button text title="更多">
+          <template #icon><n-icon :size="24"><More /></n-icon></template>
+        </n-button>
+      </n-dropdown>
     </div>
-    
+
     <!-- 表情选择器弹窗 -->
-    <el-dialog
-      v-model="emojiDialogVisible"
+    <n-modal
+      v-model:show="emojiDialogVisible"
+      preset="card"
       title="选择表情"
-      width="400px"
-      :close-on-click-modal="true"
+      style="width: 400px"
+      :mask-closable="true"
     >
       <div class="emoji-picker">
         <div class="emoji-grid">
@@ -154,87 +125,105 @@
           </span>
         </div>
       </div>
-    </el-dialog>
+    </n-modal>
 
     <!-- 表格尺寸选择器弹窗 -->
-    <el-dialog
-      v-model="tableSizeDialogVisible"
+    <n-modal
+      v-model:show="tableSizeDialogVisible"
+      preset="card"
       title="选择表格尺寸"
-      width="400px"
-      :close-on-click-modal="true"
+      style="width: 400px"
+      :mask-closable="true"
     >
-      <el-form :model="tableSizeForm" label-width="80px">
-        <el-form-item label="行数">
-          <el-input-number
-            v-model="tableSizeForm.rows"
+      <n-form :model="tableSizeForm" label-width="80" label-placement="left">
+        <n-form-item label="行数">
+          <n-input-number
+            v-model:value="tableSizeForm.rows"
             :min="1"
             :max="20"
             :step="1"
           />
-        </el-form-item>
-        <el-form-item label="列数">
-          <el-input-number
-            v-model="tableSizeForm.cols"
+        </n-form-item>
+        <n-form-item label="列数">
+          <n-input-number
+            v-model:value="tableSizeForm.cols"
             :min="1"
             :max="20"
             :step="1"
           />
-        </el-form-item>
-        <el-form-item label="表头">
-          <el-switch v-model="tableSizeForm.withHeaderRow" />
-        </el-form-item>
-      </el-form>
+        </n-form-item>
+        <n-form-item label="表头">
+          <n-switch v-model:value="tableSizeForm.withHeaderRow" />
+        </n-form-item>
+      </n-form>
       <template #footer>
-        <el-button @click="tableSizeDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="confirmInsertTable">确定</el-button>
+        <div class="dialog-footer">
+          <n-button @click="tableSizeDialogVisible = false">取消</n-button>
+          <n-button type="primary" @click="confirmInsertTable">确定</n-button>
+        </div>
       </template>
-    </el-dialog>
+    </n-modal>
 
     <!-- 链接插入弹窗 -->
-    <el-dialog
-      v-model="linkDialogVisible"
+    <n-modal
+      v-model:show="linkDialogVisible"
+      preset="card"
       title="插入链接"
-      width="500px"
-      :close-on-click-modal="true"
+      style="width: 500px"
+      :mask-closable="true"
     >
-      <el-form :model="linkForm" :rules="linkRules" ref="linkFormRef" label-width="80px">
-        <el-form-item label="链接文字" prop="text" required>
-          <el-input
-            v-model="linkForm.text"
+      <n-form ref="linkFormRef" :model="linkForm" :rules="linkRules" label-width="80" label-placement="left">
+        <n-form-item label="链接文字" path="text">
+          <n-input
+            v-model:value="linkForm.text"
             placeholder="填写链接文字"
             clearable
           />
-        </el-form-item>
-        <el-form-item label="链接地址" prop="url" required>
-          <el-input
-            v-model="linkForm.url"
-            placeholder="填写链接地址"
-            clearable
-          />
-          <div class="link-form-extra">
-            <p class="hint">请勿添加与正文无关的链接</p>
+        </n-form-item>
+        <n-form-item label="链接地址" path="url">
+          <div class="link-form-field">
+            <n-input
+              v-model:value="linkForm.url"
+              placeholder="填写链接地址"
+              clearable
+            />
+            <div class="link-form-extra">
+              <p class="hint">请勿添加与正文无关的链接</p>
+            </div>
           </div>
-        </el-form-item>
-      </el-form>
+        </n-form-item>
+      </n-form>
       <template #footer>
-        <el-button @click="linkDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="confirmInsertLink">确定</el-button>
+        <div class="dialog-footer">
+          <n-button @click="linkDialogVisible = false">取消</n-button>
+          <n-button type="primary" @click="confirmInsertLink">确定</n-button>
+        </div>
       </template>
-    </el-dialog>
+    </n-modal>
   </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
-import { ElButton, ElIcon, ElDropdown, ElDropdownMenu, ElDropdownItem, ElDialog, ElForm, ElFormItem, ElInputNumber, ElSwitch, ElInput, ElMessage } from 'element-plus';
+import { computed, h, ref } from 'vue';
+import {
+  NButton,
+  NIcon,
+  NDropdown,
+  NModal,
+  NForm,
+  NFormItem,
+  NInput,
+  NInputNumber,
+  NSwitch
+} from 'naive-ui';
 import {
   Document,
   Picture,
   Grid,
   More
 } from '@element-plus/icons-vue';
-import { 
-  IconArrowBackUp as ArrowBackUp, 
+import {
+  IconArrowBackUp as ArrowBackUp,
   IconArrowForwardUp as ArrowForwardUp,
   IconHeading,
   IconBold,
@@ -299,9 +288,9 @@ const handleQuote = () => {
 
 const handleListCommand = (command) => {
   if (!props.editor) return;
-  
+
   props.editor.commands.focus();
-  
+
   if (command === 'bullet') {
     // 如果当前在有序列表中，先取消它
     if (props.editor.isActive('orderedList')) {
@@ -321,53 +310,53 @@ const handleListCommand = (command) => {
 
 const handleLink = () => {
   if (!props.editor) return;
-  
+
   // 获取当前选中的文本
   const { state } = props.editor;
   const { selection } = state;
   const { from, to } = selection;
   const selectedText = state.doc.textBetween(from, to, ' ');
-  
+
   // 保存选中范围
   savedSelection.value = { from, to };
-  
+
   // 如果当前已经是链接，获取链接信息
   const linkAttrs = props.editor.getAttributes('link');
-  
+
   // 初始化表单
   linkForm.value = {
     text: selectedText || linkAttrs.href || '',
     url: linkAttrs.href || ''
   };
-  
+
   linkDialogVisible.value = true;
 };
 
 const confirmInsertLink = async () => {
   if (!linkFormRef.value || !props.editor) return;
-  
+
   // 验证表单
   try {
     await linkFormRef.value.validate();
   } catch (error) {
     return;
   }
-  
+
   const { text, url } = linkForm.value;
-  
+
   // 处理URL，如果没有协议则添加 http://
   let finalUrl = url.trim();
   if (finalUrl && !finalUrl.match(/^https?:\/\//)) {
     finalUrl = 'http://' + finalUrl;
   }
-  
+
   props.editor.commands.focus();
-  
+
   // 使用保存的选中范围
   if (savedSelection.value) {
     const { from, to } = savedSelection.value;
     const hasSelection = from !== to;
-    
+
     if (hasSelection) {
       // 如果有选中文本，先删除选中文本，然后插入链接
       props.editor.chain()
@@ -391,7 +380,7 @@ const confirmInsertLink = async () => {
       .insertContent(`<a href="${finalUrl}">${text}</a>`)
       .run();
   }
-  
+
   linkDialogVisible.value = false;
   linkForm.value = { text: '', url: '' };
   savedSelection.value = null;
@@ -430,23 +419,43 @@ const linkForm = ref({
 });
 const savedSelection = ref(null); // 保存选中文本的范围
 
-// 链接表单验证规则
+// 下拉菜单选项（key 与原 command 值保持一致）
+const renderDropdownIcon = (component) => () =>
+  h(NIcon, { size: 20 }, { default: () => h(component, { size: 20 }) });
+
+const listOptions = [
+  { label: '无序列表', key: 'bullet', icon: renderDropdownIcon(IconList) },
+  { label: '有序列表', key: 'ordered', icon: renderDropdownIcon(FormatListNumberedRound) }
+];
+
+const codeOptions = [
+  { label: '行内代码', key: 'inline', icon: renderDropdownIcon(IconCode) },
+  { label: '代码块', key: 'block', icon: renderDropdownIcon(IconBraces) }
+];
+
+const moreOptions = [
+  { label: '文档', key: 'document', icon: renderDropdownIcon(Document) }
+];
+
+// 链接表单验证规则（保留原 transform 语义：无协议时按 http:// 校验）
 const linkRules = {
   text: [
-    { required: true, message: '请输入链接文字', trigger: 'blur' }
+    { required: true, message: '请输入链接文字', trigger: ['input', 'blur'] }
   ],
   url: [
-    { required: true, message: '请输入链接地址', trigger: 'blur' },
-    { 
-      type: 'url', 
-      message: '请输入有效的链接地址', 
-      trigger: 'blur',
-      transform(value) {
-        // 如果用户没有输入协议，自动添加 http://
-        if (value && !value.match(/^https?:\/\//)) {
-          return 'http://' + value;
+    { required: true, message: '请输入链接地址', trigger: ['input', 'blur'] },
+    {
+      trigger: ['input', 'blur'],
+      validator: (_rule, value) => {
+        if (!value) return new Error('请输入链接地址');
+        const candidate = /^https?:\/\//.test(value) ? value : 'http://' + value;
+        try {
+          // eslint-disable-next-line no-new
+          new URL(candidate);
+        } catch (error) {
+          return new Error('请输入有效的链接地址');
         }
-        return value;
+        return true;
       }
     }
   ]
@@ -590,101 +599,85 @@ const isCodeBlock = computed(() => props.editor?.isActive('codeBlock'));
   background-color: #404040;
 }
 
-:deep(.el-button) {
+.toolbar-group :deep(.n-button) {
   padding: 6px 8px;
   min-height: auto;
-  color: var(--el-text-color-regular);
-}
-
-:deep(.el-button.is-text) {
+  color: var(--app-text-regular);
   border: none;
-  color: var(--el-text-color-regular);
 }
 
-:deep(.el-button.is-text:hover) {
-  background-color: var(--el-fill-color-light);
-  color: var(--el-text-color-primary);
+.toolbar-group :deep(.n-button:hover) {
+  background-color: var(--app-fill-light);
+  color: var(--app-text-primary);
 }
 
-:deep(.el-icon) {
-  color: var(--el-text-color-regular);
+.toolbar-group :deep(.n-icon) {
+  color: var(--app-text-regular);
 }
 
-:deep(.el-button.is-text:hover .el-icon) {
-  color: var(--el-text-color-primary);
+.toolbar-group :deep(.n-button:hover .n-icon) {
+  color: var(--app-text-primary);
 }
 
 /* 文本按钮内的文本颜色 */
-:deep(.el-button.is-text strong),
-:deep(.el-button.is-text em),
-:deep(.el-button.is-text u),
-:deep(.el-button.is-text s),
-:deep(.el-button.is-text span) {
-  color: var(--el-text-color-regular);
+.toolbar-group :deep(.n-button strong),
+.toolbar-group :deep(.n-button em),
+.toolbar-group :deep(.n-button u),
+.toolbar-group :deep(.n-button s),
+.toolbar-group :deep(.n-button span) {
+  color: var(--app-text-regular);
 }
 
-:deep(.el-button.is-text:hover strong),
-:deep(.el-button.is-text:hover em),
-:deep(.el-button.is-text:hover u),
-:deep(.el-button.is-text:hover s),
-:deep(.el-button.is-text:hover span) {
-  color: var(--el-text-color-primary);
+.toolbar-group :deep(.n-button:hover strong),
+.toolbar-group :deep(.n-button:hover em),
+.toolbar-group :deep(.n-button:hover u),
+.toolbar-group :deep(.n-button:hover s),
+.toolbar-group :deep(.n-button:hover span) {
+  color: var(--app-text-primary);
 }
 
 /* Tabler 图标样式 */
-:deep(.el-button.is-text svg) {
-  color: var(--el-text-color-regular);
+.toolbar-group :deep(.n-button svg) {
+  color: var(--app-text-regular);
   stroke: currentColor;
 }
 
-:deep(.el-button.is-text:hover svg) {
-  color: var(--el-text-color-primary);
+.toolbar-group :deep(.n-button:hover svg) {
+  color: var(--app-text-primary);
   stroke: currentColor;
 }
 
 /* Fluent UI 图标样式 (Iconify) */
-:deep(.el-button.is-text .iconify) {
-  color: var(--el-text-color-regular);
+.toolbar-group :deep(.n-button .iconify) {
+  color: var(--app-text-regular);
 }
 
-:deep(.el-button.is-text:hover .iconify) {
-  color: var(--el-text-color-primary);
+.toolbar-group :deep(.n-button:hover .iconify) {
+  color: var(--app-text-primary);
 }
 
-:deep(.el-button.is-text .iconify svg) {
+.toolbar-group :deep(.n-button .iconify svg) {
   color: inherit;
   fill: currentColor;
 }
 
 /* 激活状态样式 */
-:deep(.el-button.is-text.is-active) {
-  background-color: var(--el-fill-color);
-  color: var(--el-color-primary);
+.toolbar-group :deep(.n-button.is-active) {
+  background-color: var(--app-fill-light);
+  color: var(--app-primary);
 }
 
-:deep(.el-button.is-text.is-active .el-icon),
-:deep(.el-button.is-text.is-active svg),
-:deep(.el-button.is-text.is-active .iconify) {
-  color: var(--el-color-primary);
+.toolbar-group :deep(.n-button.is-active .n-icon),
+.toolbar-group :deep(.n-button.is-active svg),
+.toolbar-group :deep(.n-button.is-active .iconify) {
+  color: var(--app-primary);
 }
 
-/* 下拉菜单项样式 */
-.dropdown-item {
+/* 弹窗底部按钮 */
+.dialog-footer {
   display: flex;
-  align-items: center;
+  justify-content: flex-end;
   gap: 8px;
-}
-
-.dropdown-item svg {
-  flex-shrink: 0;
-}
-
-.dropdown-item .el-icon {
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 /* 表情选择器样式 */
@@ -713,27 +706,30 @@ const isCodeBlock = computed(() => props.editor?.isActive('codeBlock'));
 }
 
 .emoji-item:hover {
-  background-color: var(--el-fill-color-light);
+  background-color: var(--app-fill-light);
 }
 
 .dark .emoji-item:hover {
-  background-color: var(--el-fill-color-dark);
+  background-color: var(--app-fill-light);
 }
 
 /* 链接表单样式 */
+.link-form-field {
+  width: 100%;
+}
+
 .link-form-extra {
   margin-top: 4px;
 }
 
 .link-form-extra .hint {
   font-size: 12px;
-  color: var(--el-text-color-secondary);
+  color: var(--app-text-secondary);
   margin: 0;
   line-height: 1.5;
 }
 
 .dark .link-form-extra .hint {
-  color: var(--el-text-color-placeholder);
+  color: var(--app-text-secondary);
 }
 </style>
-
