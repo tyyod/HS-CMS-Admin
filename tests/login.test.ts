@@ -1,7 +1,21 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
-import ElementPlus from 'element-plus'
+import { NInput, NButton } from 'naive-ui'
 import Login from '../src/views/login/Login.vue'
+
+// jsdom 中 canvas 没有 2D 上下文，mock 以避免挂载时动画报错
+const ctxMock = {
+  clearRect: vi.fn(),
+  save: vi.fn(),
+  restore: vi.fn(),
+  beginPath: vi.fn(),
+  arc: vi.fn(),
+  closePath: vi.fn(),
+  fill: vi.fn()
+}
+HTMLCanvasElement.prototype.getContext = vi.fn(() => ctxMock) as any
+// 阻止背景动画通过 requestAnimationFrame 无限递归
+window.requestAnimationFrame = vi.fn(() => 0) as any
 
 const mocks = vi.hoisted(() => ({
   loginUser: vi.fn(),
@@ -20,7 +34,7 @@ vi.mock('vue-router', () => ({
 }))
 
 function mountLogin() {
-  return mount(Login, { global: { plugins: [ElementPlus] } })
+  return mount(Login, { global: { components: { NInput, NButton } } })
 }
 
 async function gotoMfa(wrapper: ReturnType<typeof mountLogin>, action: 'bind' | 'verify') {
