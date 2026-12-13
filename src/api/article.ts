@@ -36,6 +36,11 @@ export interface UpdateCategoryParams {
   status: number
 }
 
+export interface CategorySortItem {
+  id: number
+  sort: number
+}
+
 // 获取分类列表
 export const getCategoryList = (params: CategoryListParams = {}) => {
   return client.get<CategoryListResponse>('/api/admin/article/categories/list', { params })
@@ -64,4 +69,9 @@ export const batchDeleteCategories = (ids: number[]) => {
 // 批量更新分类状态
 export const batchUpdateCategoryStatus = (ids: number[], status: number) => {
   return client.put('/api/admin/article/categories/batch/status', { ids, status })
+}
+
+// 批量更新分类排序
+export const updateCategorySort = (items: CategorySortItem[]) => {
+  return client.put('/api/admin/article/categories/sort', { items })
 }

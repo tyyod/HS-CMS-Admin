@@ -56,6 +56,7 @@
         :scroll-x="1000"
         :bordered="true"
         :striped="true"
+        :row-props="rowProps"
         @update:checked-row-keys="handleCheckedRowKeysChange"
       />
 
@@ -112,23 +113,6 @@
             show-count
           />
         </n-form-item>
-
-        <n-form-item label="排序" path="sort">
-          <n-input-number
-            v-model:value="addForm.sort"
-            :min="0"
-            :max="999"
-            placeholder="请输入排序值"
-            class="w-full"
-          />
-        </n-form-item>
-
-        <n-form-item label="状态" path="status">
-          <n-radio-group v-model:value="addForm.status">
-            <n-radio :value="1">正常</n-radio>
-            <n-radio :value="0">禁用</n-radio>
-          </n-radio-group>
-        </n-form-item>
       </n-form>
 
       <!-- 错误信息显示 -->
@@ -157,9 +141,6 @@ import {
   NButton,
   NInput,
   NSelect,
-  NInputNumber,
-  NRadioGroup,
-  NRadio,
   NDataTable,
   NModal,
   NForm,
@@ -190,6 +171,7 @@ import {
   deleteCategory,
   batchDeleteCategories,
   batchUpdateCategoryStatus,
+  updateCategorySort,
   type ArticleCategory,
   type CategoryListParams,
   type CreateCategoryParams
@@ -251,13 +233,6 @@ const addFormRules: FormRules = {
   name: [
     { required: true, message: '请输入分类名称', trigger: 'blur' },
     { min: 1, max: 32, message: '分类名称长度在1到32个字符', trigger: 'blur' }
-  ],
-  sort: [
-    { required: true, message: '请输入排序值', trigger: 'blur' },
-    { type: 'number', min: 0, max: 999, message: '排序值必须在0-999之间', trigger: 'blur' }
-  ],
-  status: [
-    { required: true, message: '请选择状态', trigger: 'change' }
   ]
 }
 
@@ -333,7 +308,7 @@ const handleToggleStatus = (row: ArticleCategory) => {
         const newStatus = row.status === 1 ? 0 : 1
         await updateCategory(row.id, {
           name: row.name,
-          sort: 0, // 保持原有排序
+          sort: row.sort,
           status: newStatus
         })
 
@@ -379,6 +354,73 @@ const handleSizeChange = (size: number) => {
 const handleCurrentChange = (page: number) => {
   pagination.currentPage = page
   loadCategoryList()
+}
+
+// 拖动排序（仅当前页内）
+const dragIndex = ref<number | null>(null)
+const dragOverIndex = ref<number | null>(null)
+const dragSaving = ref(false)
+
+const rowProps = (_row: ArticleCategory, index: number) => ({
+  onDragover: (e: DragEvent) => {
+    e.preventDefault()
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+    dragOverIndex.value = index
+  },
+  onDragleave: () => {
+    if (dragOverIndex.value === index) dragOverIndex.value = null
+  },
+  onDrop: (e: DragEvent) => {
+    e.preventDefault()
+    handleDragDrop(index)
+  },
+  class: dragOverIndex.value === index ? 'category-row--dragover' : ''
+})
+
+const handleDragStart = (index: number, e: DragEvent) => {
+  dragIndex.value = index
+  if (e.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move'
+    e.dataTransfer.setData('text/plain', String(index))
+  }
+}
+
+const handleDragEnd = () => {
+  dragIndex.value = null
+  dragOverIndex.value = null
+}
+
+const handleDragDrop = (targetIndex: number) => {
+  const from = dragIndex.value
+  dragIndex.value = null
+  dragOverIndex.value = null
+  if (from === null || from === targetIndex || dragSaving.value) return
+
+  const list = categoryList.value.slice()
+  const [moved] = list.splice(from, 1)
+  list.splice(targetIndex, 0, moved)
+  categoryList.value = list
+
+  saveCategoryOrder(list)
+}
+
+const saveCategoryOrder = async (list: ArticleCategory[]) => {
+  // 以当前页起始位置作为全局排序基准，避免与相邻页的排序值冲突
+  const startSort = (pagination.currentPage - 1) * pagination.pageSize
+  const items = list.map((item, index) => {
+    item.sort = startSort + index
+    return { id: item.id, sort: item.sort }
+  })
+  dragSaving.value = true
+  try {
+    await updateCategorySort(items)
+  } catch (error) {
+    message.error('排序保存失败')
+    console.error('排序保存失败:', error)
+    loadCategoryList()
+  } finally {
+    dragSaving.value = false
+  }
 }
 
 const handleBatchDelete = () => {
@@ -478,6 +520,34 @@ const rowKey = (row: ArticleCategory) => row.id
 
 const columns = computed<DataTableColumns<ArticleCategory>>(() => [
   { type: 'selection' },
+  {
+    title: '',
+    key: 'drag',
+    width: 50,
+    align: 'center',
+    render: (_row, index) =>
+      h(
+        'div',
+        {
+          class:
+            'category-drag-handle inline-flex p-1 rounded cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:text-gray-500 dark:hover:text-gray-300 dark:hover:bg-gray-700',
+          title: '拖动排序',
+          draggable: true,
+          onDragstart: (e: DragEvent) => handleDragStart(index, e),
+          onDragend: handleDragEnd
+        },
+        [
+          h('svg', { width: '16', height: '16', viewBox: '0 0 24 24', fill: 'currentColor' }, [
+            h('circle', { cx: '9', cy: '6', r: '1.6' }),
+            h('circle', { cx: '15', cy: '6', r: '1.6' }),
+            h('circle', { cx: '9', cy: '12', r: '1.6' }),
+            h('circle', { cx: '15', cy: '12', r: '1.6' }),
+            h('circle', { cx: '9', cy: '18', r: '1.6' }),
+            h('circle', { cx: '15', cy: '18', r: '1.6' })
+          ])
+        ]
+      )
+  },
   { title: '分类ID', key: 'id', width: 80 },
   {
     title: '分类名称',
@@ -536,5 +606,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* 使用Tailwind CSS，无需自定义样式 */
+:deep(.category-row--dragover > td) {
+  background-color: #f0f9eb !important;
+}
 </style>
