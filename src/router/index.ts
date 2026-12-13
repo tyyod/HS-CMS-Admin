@@ -65,7 +65,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'setting',
         name: 'Setting',
-        component: { template: '<div class="welcome">系统设置<br>这里可以进行系统相关设置。</div>' }
+        component: () => import('../views/setting/setting.vue')
       }
     ]
   },

@@ -83,6 +83,13 @@
       <n-button text @click="handleImage" title="图片">
         <template #icon><n-icon :size="24"><Picture /></n-icon></template>
       </n-button>
+      <input
+        ref="imageInputRef"
+        type="file"
+        accept="image/*"
+        style="display: none"
+        @change="handleImageFileChange"
+      />
       <n-button
         text
         @click="handleTable"
@@ -214,8 +221,10 @@ import {
   NFormItem,
   NInput,
   NInputNumber,
-  NSwitch
+  NSwitch,
+  useMessage
 } from 'naive-ui';
+import { uploadImage } from '../../utils/imageUpload';
 import {
   Document,
   Picture,
@@ -395,11 +404,24 @@ const handleCodeCommand = (command) => {
   }
 };
 
+const message = useMessage();
+const imageInputRef = ref(null);
+
 const handleImage = () => {
-  if (!props.editor) return;
-  const url = window.prompt('请输入图片地址:');
-  if (url) {
-    props.editor.chain().focus().setImage({ src: url }).run();
+  imageInputRef.value?.click();
+};
+
+const handleImageFileChange = async (event) => {
+  const input = event.target;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file || !props.editor) return;
+
+  try {
+    const { image_url } = await uploadImage(file);
+    props.editor.chain().focus().setImage({ src: image_url }).run();
+  } catch (err) {
+    message.error(err?.message || '图片上传失败');
   }
 };
 

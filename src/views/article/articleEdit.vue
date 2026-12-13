@@ -80,7 +80,7 @@
                           accept="image/*"
                         >
                           <div v-if="formData.cover_url" class="cover-preview">
-                            <img :src="formData.cover_url" alt="封面图预览" />
+                            <img :src="coverPreviewUrl || formData.cover_url" alt="封面图预览" />
                             <div class="cover-mask">
                               <n-button text size="small" @click.stop="handleRemoveCover">删除</n-button>
                               <n-button text size="small" @click.stop="handlePreviewCover">预览</n-button>
@@ -258,6 +258,7 @@ import TiptapEditor from '@/components/editor/TiptapEditor.vue';
 import { getTagList } from '../../api/tag';
 import { getAuthorList } from '../../api/author';
 import { getCategoryList } from '../../api/article';
+import { uploadImage } from '../../utils/imageUpload';
 
 const router = useRouter();
 const message = useMessage();
@@ -520,7 +521,7 @@ const beforeCoverUpload = (data: { file: UploadCustomRequestOptions['file'] }) =
   return true;
 };
 
-// 处理封面图上传
+// 处理封面图上传：直传七牛，formData 存 uri，预览用编辑态地址
 const handleCoverUpload = async (options: UploadCustomRequestOptions) => {
   const { file, onFinish, onError } = options;
   const rawFile = file.file;
@@ -529,33 +530,16 @@ const handleCoverUpload = async (options: UploadCustomRequestOptions) => {
     return;
   }
 
-  // 这里可以调用实际上传API
-  // 目前先使用FileReader转换为base64或blob URL作为临时方案
-  const reader = new FileReader();
-  reader.onload = () => {
-    // 使用base64作为临时方案，实际项目中应该上传到服务器后获取URL
-    formData.value.cover_url = reader.result as string;
+  try {
+    const { uri, image_url } = await uploadImage(rawFile);
+    formData.value.cover_url = uri;
+    coverPreviewUrl.value = image_url;
     message.success('封面图上传成功');
     onFinish();
-  };
-  reader.onerror = () => {
-    message.error('图片读取失败');
+  } catch (err: any) {
+    message.error(err?.message || '封面图上传失败');
     onError();
-  };
-  reader.readAsDataURL(rawFile);
-
-  // 如果后续有上传API，可以这样实现：
-  // try {
-  //   const uploadFormData = new FormData();
-  //   uploadFormData.append('file', rawFile);
-  //   const res = await uploadImage(uploadFormData);
-  //   formData.value.cover_url = res.data.url;
-  //   message.success('封面图上传成功');
-  //   onFinish();
-  // } catch (error) {
-  //   message.error('封面图上传失败');
-  //   onError();
-  // }
+  }
 };
 
 // 删除封面图
@@ -567,7 +551,9 @@ const handleRemoveCover = () => {
 // 预览封面图
 const handlePreviewCover = () => {
   if (formData.value.cover_url) {
-    coverPreviewUrl.value = formData.value.cover_url;
+    if (!coverPreviewUrl.value) {
+      coverPreviewUrl.value = formData.value.cover_url;
+    }
     coverPreviewVisible.value = true;
   }
 };
