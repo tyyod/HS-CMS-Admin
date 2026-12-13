@@ -124,4 +124,32 @@ describe('文章分类管理', () => {
     ])
     wrapper.unmount()
   })
+
+  it('删除失败时展示后端返回的具体原因', async () => {
+    mocks.getCategoryList.mockResolvedValue({
+      data: {
+        list: [makeCategory(1, '一', 0)],
+        total: 1
+      }
+    })
+    mocks.deleteCategory.mockRejectedValue({
+      data: { msg: '该分类下还有文章，无法删除' }
+    })
+    const wrapper = mount(Wrapper, { attachTo: document.body })
+    await flushPromises()
+
+    const delBtn = wrapper.findAll('button').find(b => b.text() === '删除')
+    await delBtn!.trigger('click')
+    await flushPromises()
+
+    const confirmBtn = Array.from(document.querySelectorAll('.n-dialog button')).find(b =>
+      b.textContent?.includes('确定')
+    )
+    await (confirmBtn as HTMLButtonElement).click()
+    await flushPromises()
+    await flushPromises()
+
+    expect(document.body.textContent).toContain('该分类下还有文章，无法删除')
+    wrapper.unmount()
+  })
 })

@@ -333,8 +333,8 @@ const handleDelete = (row: ArticleCategory) => {
         await deleteCategory(row.id)
         message.success('删除成功')
         loadCategoryList()
-      } catch (error) {
-        message.error('删除失败')
+      } catch (error: any) {
+        message.error(error?.data?.msg || '删除失败')
         console.error('删除失败:', error)
       }
     }
@@ -437,8 +437,8 @@ const handleBatchDelete = () => {
         selectedCategories.value = []
         checkedRowKeys.value = []
         loadCategoryList()
-      } catch (error) {
-        message.error('批量删除失败')
+      } catch (error: any) {
+        message.error(error?.data?.msg || '批量删除失败')
         console.error('批量删除失败:', error)
       }
     }
