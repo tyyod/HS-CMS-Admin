@@ -1,5 +1,63 @@
 import client from './client'
 
+// 文章列表接口类型定义
+export interface ArticleAuthorRef {
+  id: number
+  name: string
+  avatar: string
+}
+
+export interface ArticleCategoryRef {
+  id: number
+  name: string
+}
+
+export interface ArticleTagRef {
+  id: number
+  name: string
+}
+
+export interface Article {
+  id: string
+  title: string
+  abstract: string
+  cover_url: string
+  author: ArticleAuthorRef
+  category: ArticleCategoryRef
+  tags: ArticleTagRef[]
+  post_type: number
+  status: number
+  view_count: number
+  like_count: number
+  published_at: string
+  created_at: string
+}
+
+export interface ArticleListParams {
+  page?: number
+  page_size?: number
+  category_id?: number
+  tag_id?: number
+  order?: string
+  keyword?: string
+  status?: number
+}
+
+export interface ArticleListResponse {
+  list: Article[]
+  total: number
+}
+
+// 获取文章列表（后台）
+export const getArticleList = (params: ArticleListParams = {}) => {
+  return client.get<ArticleListResponse>('/api/admin/articles/list', { params })
+}
+
+// 删除文章（后台）
+export const deleteArticle = (hashId: string) => {
+  return client.delete(`/api/admin/articles/${hashId}`)
+}
+
 // 文章分类接口类型定义
 export interface ArticleCategory {
   id: number
