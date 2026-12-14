@@ -132,6 +132,51 @@
         </div>
       </template>
     </n-modal>
+
+    <!-- 编辑分类弹窗 -->
+    <n-modal
+      v-model:show="editDialogVisible"
+      preset="card"
+      title="编辑分类"
+      style="width: 500px; max-width: calc(100vw - 32px);"
+      :mask-closable="false"
+      :close-on-esc="false"
+    >
+      <n-form
+        ref="editFormRef"
+        :model="editForm"
+        :rules="editFormRules"
+        label-placement="left"
+        label-width="80px"
+        @submit.prevent
+      >
+        <n-form-item label="分类名称" path="name">
+          <n-input
+            v-model:value="editForm.name"
+            placeholder="请输入分类名称"
+            :maxlength="32"
+            show-count
+          />
+        </n-form-item>
+      </n-form>
+
+      <!-- 错误信息显示 -->
+      <div v-if="editFormError" class="mb-4 p-3 bg-red-50 border border-red-200 rounded-md">
+        <div class="flex items-center">
+          <n-icon class="text-red-500 mr-2"><Warning /></n-icon>
+          <span class="text-red-700 text-sm">{{ editFormError }}</span>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <n-button @click="handleCancelEdit">取消</n-button>
+          <n-button type="primary" @click="handleSaveEdit" :loading="editFormSaving">
+            保存
+          </n-button>
+        </div>
+      </template>
+    </n-modal>
   </div>
 </template>
 
@@ -174,7 +219,8 @@ import {
   updateCategorySort,
   type ArticleCategory,
   type CategoryListParams,
-  type CreateCategoryParams
+  type CreateCategoryParams,
+  type UpdateCategoryParams
 } from '../../api/article'
 
 const message = useMessage()
@@ -230,6 +276,26 @@ const addForm = reactive<CreateCategoryParams>({
 })
 
 const addFormRules: FormRules = {
+  name: [
+    { required: true, message: '请输入分类名称', trigger: 'blur' },
+    { min: 1, max: 32, message: '分类名称长度在1到32个字符', trigger: 'blur' }
+  ]
+}
+
+// 编辑分类弹窗相关
+const editDialogVisible = ref(false)
+const editFormSaving = ref(false)
+const editFormError = ref('')
+const editFormRef = ref<FormInst | null>(null)
+const editingId = ref<number | null>(null)
+
+const editForm = reactive<UpdateCategoryParams>({
+  name: '',
+  sort: 0,
+  status: 1
+})
+
+const editFormRules: FormRules = {
   name: [
     { required: true, message: '请输入分类名称', trigger: 'blur' },
     { min: 1, max: 32, message: '分类名称长度在1到32个字符', trigger: 'blur' }
@@ -292,8 +358,13 @@ const handleAdd = () => {
 }
 
 const handleEdit = (row: ArticleCategory) => {
-  message.info(`编辑分类: ${row.name}`)
-  // TODO: 打开编辑分类弹窗或跳转到编辑分类页面
+  editingId.value = row.id
+  editForm.name = row.name
+  editForm.sort = row.sort
+  editForm.status = row.status
+  editFormError.value = ''
+
+  editDialogVisible.value = true
 }
 
 const handleToggleStatus = (row: ArticleCategory) => {
@@ -513,6 +584,52 @@ const handleSaveAdd = async () => {
 const handleCancelAdd = () => {
   addDialogVisible.value = false
   addFormError.value = ''
+}
+
+// 编辑分类相关处理函数
+const handleSaveEdit = async () => {
+  if (editingId.value === null) return
+
+  try {
+    editFormError.value = ''
+
+    await editFormRef.value?.validate()
+
+    editFormSaving.value = true
+
+    await updateCategory(editingId.value, {
+      name: editForm.name,
+      sort: editForm.sort,
+      status: editForm.status
+    })
+
+    editDialogVisible.value = false
+
+    notification.success({
+      title: '更新成功',
+      content: `分类"${editForm.name}"更新成功`,
+      duration: 3000
+    })
+
+    loadCategoryList()
+  } catch (error: any) {
+    if (error?.data?.msg) {
+      editFormError.value = error.data.msg
+    } else if (error?.message) {
+      editFormError.value = error.message
+    } else {
+      editFormError.value = '保存失败，请重试'
+    }
+    console.error('更新分类失败:', error)
+  } finally {
+    editFormSaving.value = false
+  }
+}
+
+const handleCancelEdit = () => {
+  editDialogVisible.value = false
+  editFormError.value = ''
+  editingId.value = null
 }
 
 // 表格列定义
