@@ -244,8 +244,8 @@ const loadTokenList = async () => {
       page_size: pagination.pageSize,
       name: searchForm.name || undefined
     })
-    tokenList.value = response.data.list
-    pagination.total = response.data.total
+    tokenList.value = response.data.list ?? []
+    pagination.total = response.data.total ?? 0
   } catch (error) {
     message.error('加载 API Key 列表失败')
     console.error('加载 API Key 列表失败:', error)
