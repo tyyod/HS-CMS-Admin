@@ -327,8 +327,8 @@ const loadCategoryList = async () => {
     }
 
     const response = await getCategoryList(params)
-    categoryList.value = response.data.list
-    pagination.total = response.data.total
+    categoryList.value = response.data.list ?? []
+    pagination.total = response.data.total ?? 0
   } catch (error) {
     message.error('加载分类列表失败')
     console.error('加载分类列表失败:', error)

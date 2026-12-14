@@ -304,8 +304,8 @@ const fetchTagList = async () => {
     };
 
     const response = await getTagList(params);
-    tableData.value = response.data.list;
-    total.value = response.data.total;
+    tableData.value = response.data.list ?? [];
+    total.value = response.data.total ?? 0;
   } catch (error) {
     console.error('获取标签列表失败:', error);
     message.error('获取标签列表失败');

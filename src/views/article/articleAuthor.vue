@@ -340,8 +340,8 @@ const loadAuthorList = async () => {
     }
 
     const response = await getAuthorList(params)
-    authorList.value = response.data.list
-    pagination.total = response.data.total
+    authorList.value = response.data.list ?? []
+    pagination.total = response.data.total ?? 0
   } catch (error) {
     message.error('加载作者列表失败')
     console.error('加载作者列表失败:', error)

@@ -75,6 +75,7 @@ import { NButton, NIcon, NAvatar, NDropdown, NMenu, useLoadingBar } from 'naive-
 import type { MenuOption, DropdownOption } from 'naive-ui';
 import { Icon } from '@vicons/utils';
 import { UserAvatarFilledAlt, Moon, Sunny, Dashboard, Document, Book, User, Settings, Category, Tag, Password } from '@vicons/carbon';
+
 import { ref, onMounted, onUnmounted, computed, h } from 'vue';
 import { useRouter } from 'vue-router';
 import { userProfile, logout } from '../api/user';
@@ -120,14 +121,6 @@ const menuItems: MenuItem[] = [
     icon: Tag
   },
   {
-    index: 'api-group',
-    title: 'API 管理',
-    icon: Password,
-    children: [
-      { index: '/admin/api-keys', title: 'API Keys', icon: Password }
-    ]
-  },
-  {
     index: '/admin/user',
     title: '用户',
     icon: User
@@ -137,7 +130,8 @@ const menuItems: MenuItem[] = [
     title: '设置',
     icon: Settings,
     children: [
-      { index: '/admin/setting/image-storage', title: '图片存储', icon: Settings }
+      { index: '/admin/setting/image-storage', title: '图片存储', icon: Settings },
+      { index: '/admin/setting/api-keys', title: 'API Keys', icon: Password }
     ]
   }
 ];

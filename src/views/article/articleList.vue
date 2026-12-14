@@ -211,8 +211,8 @@ const loadArticleList = async () => {
       status: searchForm.status ? Number(searchForm.status) : undefined
     })
 
-    articleList.value = response.data.list
-    pagination.total = response.data.total
+    articleList.value = response.data.list ?? []
+    pagination.total = response.data.total ?? 0
   } catch (error) {
     message.error('加载文章列表失败')
     console.error('加载文章列表失败:', error)
@@ -226,7 +226,7 @@ const loadCategories = async () => {
     const response = await getCategoryList({ page_size: 100 })
     categoryOptions.value = [
       { label: '全部', value: '' },
-      ...response.data.list.map(item => ({ label: item.name, value: item.id }))
+      ...(response.data.list ?? []).map(item => ({ label: item.name, value: item.id }))
     ]
   } catch (error) {
     console.error('加载文章分类失败:', error)
