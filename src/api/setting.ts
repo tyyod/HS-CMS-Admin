@@ -26,7 +26,6 @@ export interface QiniuConfig {
   access_key_secret: string;
   bucket_name: string;
   region: string;
-  endpoint: string;
   upload_url: string;
   download_domain: string;
   public_base_url: string;

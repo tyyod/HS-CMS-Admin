@@ -40,10 +40,12 @@
       <div v-if="form.type === 'qiniu'" class="mb-5 p-5 rounded-lg shadow-sm border" style="border-color: var(--app-border);">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">七牛 Kodo</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-          <n-form-item label="Access Key">
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> Access Key</span></template>
             <n-input v-model:value="form.qiniu.access_key_id" placeholder="AccessKey ID" />
           </n-form-item>
-          <n-form-item label="Secret Key">
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> Secret Key</span></template>
             <n-input
               v-model:value="form.qiniu.access_key_secret"
               type="password"
@@ -51,19 +53,18 @@
               :placeholder="secretPlaceholder('qiniu.access_key_secret')"
             />
           </n-form-item>
-          <n-form-item label="Bucket 名称">
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> Bucket 名称</span></template>
             <n-input v-model:value="form.qiniu.bucket_name" placeholder="bucket_name" />
           </n-form-item>
           <n-form-item label="区域 Region">
             <n-input v-model:value="form.qiniu.region" placeholder="如 cn-east-1（可留空）" />
           </n-form-item>
-          <n-form-item label="Endpoint">
-            <n-input v-model:value="form.qiniu.endpoint" placeholder="可留空，使用默认" />
-          </n-form-item>
           <n-form-item label="上传地址">
             <n-input v-model:value="form.qiniu.upload_url" placeholder="https://upload.qiniup.com" />
           </n-form-item>
-          <n-form-item label="下载域名">
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> 下载域名</span></template>
             <n-input v-model:value="form.qiniu.download_domain" placeholder="私有桶签名下载域名" />
           </n-form-item>
           <n-form-item label="公开访问域名">
@@ -78,8 +79,8 @@
           <n-form-item label="上传凭证有效期（秒）">
             <n-input-number v-model:value="form.qiniu.deadline" :min="0" class="w-full" placeholder="900" />
           </n-form-item>
-          <n-form-item label="文件大小上限（字节）">
-            <n-input-number v-model:value="form.qiniu.max_size" :min="0" class="w-full" placeholder="10485760" />
+          <n-form-item label="文件大小上限（M）">
+            <n-input-number v-model:value="form.qiniu.max_size" :min="1" class="w-full" placeholder="10" />
           </n-form-item>
         </div>
       </div>
@@ -88,13 +89,16 @@
       <div v-if="form.type === 'oss'" class="mb-5 p-5 rounded-lg shadow-sm border" style="border-color: var(--app-border);">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">阿里云 OSS</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-          <n-form-item label="Endpoint">
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> Endpoint</span></template>
             <n-input v-model:value="form.oss.endpoint" placeholder="oss-cn-hangzhou.aliyuncs.com" />
           </n-form-item>
-          <n-form-item label="Access Key ID">
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> Access Key ID</span></template>
             <n-input v-model:value="form.oss.access_key_id" placeholder="AccessKey ID" />
           </n-form-item>
-          <n-form-item label="Access Key Secret">
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> Access Key Secret</span></template>
             <n-input
               v-model:value="form.oss.access_key_secret"
               type="password"
@@ -102,7 +106,8 @@
               :placeholder="secretPlaceholder('oss.access_key_secret')"
             />
           </n-form-item>
-          <n-form-item label="Bucket 名称">
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> Bucket 名称</span></template>
             <n-input v-model:value="form.oss.bucket_name" placeholder="bucket_name" />
           </n-form-item>
           <n-form-item label="访问域名">
@@ -118,13 +123,16 @@
       <div v-if="form.type === 'r2'" class="mb-5 p-5 rounded-lg shadow-sm border" style="border-color: var(--app-border);">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Cloudflare R2</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-          <n-form-item label="Endpoint">
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> Endpoint</span></template>
             <n-input v-model:value="form.r2.endpoint" placeholder="https://<accountid>.r2.cloudflarestorage.com" />
           </n-form-item>
-          <n-form-item label="Access Key ID">
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> Access Key ID</span></template>
             <n-input v-model:value="form.r2.access_key_id" placeholder="AccessKey ID" />
           </n-form-item>
-          <n-form-item label="Access Key Secret">
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> Access Key Secret</span></template>
             <n-input
               v-model:value="form.r2.access_key_secret"
               type="password"
@@ -132,7 +140,8 @@
               :placeholder="secretPlaceholder('r2.access_key_secret')"
             />
           </n-form-item>
-          <n-form-item label="Bucket 名称">
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> Bucket 名称</span></template>
             <n-input v-model:value="form.r2.bucket_name" placeholder="bucket_name" />
           </n-form-item>
           <n-form-item label="区域 Region">
@@ -209,14 +218,13 @@ const emptyForm = (): ImageStorageUpdate => ({
     access_key_secret: '',
     bucket_name: '',
     region: '',
-    endpoint: '',
-    upload_url: '',
+    upload_url: 'https://upload.qiniup.com',
     download_domain: '',
     public_base_url: '',
     callback_url: '',
-    sign_expire: 0,
-    deadline: 0,
-    max_size: 0
+    sign_expire: 1800,
+    deadline: 900,
+    max_size: 10 // 单位 M，提交时换算为字节
   }
 })
 
@@ -237,7 +245,14 @@ const load = async () => {
       edit_domain: data.edit_domain ?? '',
       oss: { ...emptyForm().oss, ...(data.oss || {}) },
       r2: { ...emptyForm().r2, ...(data.r2 || {}) },
-      qiniu: { ...emptyForm().qiniu, ...(data.qiniu || {}) }
+      qiniu: {
+        ...emptyForm().qiniu,
+        ...(data.qiniu || {}),
+        upload_url: data.qiniu?.upload_url || 'https://upload.qiniup.com',
+        sign_expire: data.qiniu?.sign_expire || 1800,
+        deadline: data.qiniu?.deadline || 900,
+        max_size: data.qiniu?.max_size ? Math.round(data.qiniu.max_size / 1048576) : 10
+      }
     })
     secretConfigured.value = data.secret_configured || {}
   } catch (error) {
@@ -251,7 +266,14 @@ const load = async () => {
 const handleSave = async () => {
   saving.value = true
   try {
-    await updateImageStorage(form)
+    const payload: ImageStorageUpdate = {
+      ...form,
+      qiniu: {
+        ...form.qiniu,
+        max_size: (form.qiniu.max_size || 10) * 1048576
+      }
+    }
+    await updateImageStorage(payload)
     message.success('保存成功')
     await load()
   } catch (error: any) {
