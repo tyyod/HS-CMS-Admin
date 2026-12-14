@@ -27,11 +27,8 @@
               style="width: 160px"
             />
           </n-form-item>
-          <n-form-item label="已发布图片域名">
+          <n-form-item label="图片访问域名（CDN）">
             <n-input v-model:value="form.static_domain" placeholder="https://img.example.com" />
-          </n-form-item>
-          <n-form-item label="编辑态图片域名">
-            <n-input v-model:value="form.edit_domain" placeholder="https://image-edit.example.com/api/images" />
           </n-form-item>
         </div>
       </div>
@@ -63,18 +60,8 @@
           <n-form-item label="上传地址">
             <n-input v-model:value="form.qiniu.upload_url" placeholder="https://upload.qiniup.com" />
           </n-form-item>
-          <n-form-item>
-            <template #label><span><span class="text-red-500">*</span> 下载域名</span></template>
-            <n-input v-model:value="form.qiniu.download_domain" placeholder="私有桶签名下载域名" />
-          </n-form-item>
-          <n-form-item label="公开访问域名">
-            <n-input v-model:value="form.qiniu.public_base_url" placeholder="公开桶访问域名（可留空）" />
-          </n-form-item>
           <n-form-item label="回调地址">
             <n-input v-model:value="form.qiniu.callback_url" placeholder="上传成功回调 URL" />
-          </n-form-item>
-          <n-form-item label="签名有效期（秒）">
-            <n-input-number v-model:value="form.qiniu.sign_expire" :min="0" class="w-full" placeholder="1800" />
           </n-form-item>
           <n-form-item label="上传凭证有效期（秒）">
             <n-input-number v-model:value="form.qiniu.deadline" :min="0" class="w-full" placeholder="900" />
@@ -110,9 +97,6 @@
             <template #label><span><span class="text-red-500">*</span> Bucket 名称</span></template>
             <n-input v-model:value="form.oss.bucket_name" placeholder="bucket_name" />
           </n-form-item>
-          <n-form-item label="访问域名">
-            <n-input v-model:value="form.oss.base_url" placeholder="https://oss.example.com" />
-          </n-form-item>
           <n-form-item label="区域 Region">
             <n-input v-model:value="form.oss.region" placeholder="oss-cn-hangzhou" />
           </n-form-item>
@@ -146,9 +130,6 @@
           </n-form-item>
           <n-form-item label="区域 Region">
             <n-input v-model:value="form.r2.region" placeholder="auto" />
-          </n-form-item>
-          <n-form-item label="公开访问域名">
-            <n-input v-model:value="form.r2.public_base_url" placeholder="https://r2.example.com" />
           </n-form-item>
         </div>
       </div>
@@ -196,13 +177,11 @@ const typeOptions: SelectOption[] = [
 const emptyForm = (): ImageStorageUpdate => ({
   type: '',
   static_domain: '',
-  edit_domain: '',
   oss: {
     endpoint: '',
     access_key_id: '',
     access_key_secret: '',
     bucket_name: '',
-    base_url: '',
     region: ''
   },
   r2: {
@@ -210,8 +189,7 @@ const emptyForm = (): ImageStorageUpdate => ({
     access_key_id: '',
     access_key_secret: '',
     bucket_name: '',
-    region: '',
-    public_base_url: ''
+    region: ''
   },
   qiniu: {
     access_key_id: '',
@@ -219,10 +197,7 @@ const emptyForm = (): ImageStorageUpdate => ({
     bucket_name: '',
     region: '',
     upload_url: 'https://upload.qiniup.com',
-    download_domain: '',
-    public_base_url: '',
     callback_url: '',
-    sign_expire: 1800,
     deadline: 900,
     max_size: 10 // 单位 M，提交时换算为字节
   }
@@ -242,14 +217,12 @@ const load = async () => {
     Object.assign(form, emptyForm(), {
       type: data.type ?? '',
       static_domain: data.static_domain ?? '',
-      edit_domain: data.edit_domain ?? '',
       oss: { ...emptyForm().oss, ...(data.oss || {}) },
       r2: { ...emptyForm().r2, ...(data.r2 || {}) },
       qiniu: {
         ...emptyForm().qiniu,
         ...(data.qiniu || {}),
         upload_url: data.qiniu?.upload_url || 'https://upload.qiniup.com',
-        sign_expire: data.qiniu?.sign_expire || 1800,
         deadline: data.qiniu?.deadline || 900,
         max_size: data.qiniu?.max_size ? Math.round(data.qiniu.max_size / 1048576) : 10
       }

@@ -31,7 +31,7 @@ describe('imageUpload', () => {
       data: { uptoken: 'up', key: uri, upload_url: 'https://upload.qiniup.com' }
     })
     mocks.confirmImage.mockResolvedValue({
-      data: { image_uri: uri, image_url: `https://edit/api/images/${uri}` }
+      data: { image_uri: uri, image_url: `https://img.jygf.site/${uri}` }
     })
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, text: async () => '' })
     vi.stubGlobal('fetch', fetchMock)
@@ -46,7 +46,7 @@ describe('imageUpload', () => {
     expect(form.get('token')).toBe('up')
     expect(form.get('key')).toBe(uri)
     expect(result.uri).toBe(uri)
-    expect(result.image_url).toContain('https://edit')
+    expect(result.image_url).toContain('https://img.jygf.site')
   })
 
   it('拒绝非图片类型', async () => {

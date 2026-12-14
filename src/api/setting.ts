@@ -6,7 +6,6 @@ export interface OSSConfig {
   access_key_id: string;
   access_key_secret: string;
   bucket_name: string;
-  base_url: string;
   region: string;
 }
 
@@ -17,7 +16,6 @@ export interface R2Config {
   access_key_secret: string;
   bucket_name: string;
   region: string;
-  public_base_url: string;
 }
 
 // 七牛 Kodo 配置
@@ -27,10 +25,7 @@ export interface QiniuConfig {
   bucket_name: string;
   region: string;
   upload_url: string;
-  download_domain: string;
-  public_base_url: string;
   callback_url: string;
-  sign_expire: number;
   deadline: number;
   max_size: number;
 }
@@ -39,7 +34,6 @@ export interface QiniuConfig {
 export interface ImageStorageSetting {
   type: string;
   static_domain: string;
-  edit_domain: string;
   oss: OSSConfig;
   r2: R2Config;
   qiniu: QiniuConfig;
