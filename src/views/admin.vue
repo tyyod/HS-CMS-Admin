@@ -133,9 +133,12 @@ const menuItems: MenuItem[] = [
     icon: User
   },
   {
-    index: '/admin/setting',
+    index: 'setting-group',
     title: '设置',
-    icon: Settings
+    icon: Settings,
+    children: [
+      { index: '/admin/setting/image-storage', title: '图片存储', icon: Settings }
+    ]
   }
 ];
 

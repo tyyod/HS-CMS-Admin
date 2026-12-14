@@ -64,7 +64,11 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'setting',
-        name: 'Setting',
+        redirect: '/admin/setting/image-storage'
+      },
+      {
+        path: 'setting/image-storage',
+        name: 'SettingImageStorage',
         component: () => import('../views/setting/setting.vue')
       }
     ]
