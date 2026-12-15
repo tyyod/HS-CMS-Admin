@@ -25,9 +25,18 @@ export interface QiniuConfig {
   bucket_name: string;
   region: string;
   upload_url: string;
-  callback_url: string;
+  callback_host: string;
   deadline: number;
   max_size: number;
+}
+
+// 水印配置
+export interface WatermarkConfig {
+  enabled: boolean;
+  text: string;
+  font_size: number;
+  opacity: number;
+  color: string;
 }
 
 // 图片存储设置（读取时敏感字段脱敏为空串）
@@ -37,6 +46,7 @@ export interface ImageStorageSetting {
   oss: OSSConfig;
   r2: R2Config;
   qiniu: QiniuConfig;
+  watermark: WatermarkConfig;
   // 标记敏感字段是否已配置（true 表示已配置，提交时留空即保留原值）
   secret_configured: Record<string, boolean>;
 }

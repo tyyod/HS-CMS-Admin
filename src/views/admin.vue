@@ -74,7 +74,7 @@ import { useRoute } from 'vue-router';
 import { NButton, NIcon, NAvatar, NDropdown, NMenu, useLoadingBar } from 'naive-ui';
 import type { MenuOption, DropdownOption } from 'naive-ui';
 import { Icon } from '@vicons/utils';
-import { UserAvatarFilledAlt, Moon, Sunny, Dashboard, Document, Book, User, Settings, Category, Tag, Password } from '@vicons/carbon';
+import { UserAvatarFilledAlt, Moon, Sunny, Dashboard, Document, Book, User, Settings, Category, Tag, Password, Image, Upload } from '@vicons/carbon';
 
 import { ref, onMounted, onUnmounted, computed, h } from 'vue';
 import { useRouter } from 'vue-router';
@@ -119,6 +119,15 @@ const menuItems: MenuItem[] = [
     index: '/admin/tag',
     title: '标签管理',
     icon: Tag
+  },
+  {
+    index: 'image-group',
+    title: '图片管理',
+    icon: Image,
+    children: [
+      { index: '/admin/image/watermark', title: '水印设置', icon: Image },
+      { index: '/admin/image/upload', title: '图片上传', icon: Upload }
+    ]
   },
   {
     index: '/admin/user',

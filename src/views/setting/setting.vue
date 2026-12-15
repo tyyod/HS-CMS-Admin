@@ -61,7 +61,7 @@
             <n-input v-model:value="form.qiniu.upload_url" placeholder="https://upload.qiniup.com" />
           </n-form-item>
           <n-form-item label="回调地址">
-            <n-input v-model:value="form.qiniu.callback_url" placeholder="上传成功回调 URL" />
+            <n-input v-model:value="form.qiniu.callback_host" placeholder="https://cms-api.jygf.site（仅域名，路径由系统拼接）" />
           </n-form-item>
           <n-form-item label="上传凭证有效期（秒）">
             <n-input-number v-model:value="form.qiniu.deadline" :min="0" class="w-full" placeholder="900" />
@@ -197,9 +197,16 @@ const emptyForm = (): ImageStorageUpdate => ({
     bucket_name: '',
     region: '',
     upload_url: 'https://upload.qiniup.com',
-    callback_url: '',
+    callback_host: '',
     deadline: 900,
     max_size: 10 // 单位 M，提交时换算为字节
+  },
+  watermark: {
+    enabled: false,
+    text: '',
+    font_size: 16,
+    opacity: 50,
+    color: '#FFFFFF'
   }
 })
 
@@ -225,6 +232,13 @@ const load = async () => {
         upload_url: data.qiniu?.upload_url || 'https://upload.qiniup.com',
         deadline: data.qiniu?.deadline || 900,
         max_size: data.qiniu?.max_size ? Math.round(data.qiniu.max_size / 1048576) : 10
+      },
+      watermark: {
+        enabled: !!data.watermark?.enabled,
+        text: data.watermark?.text ?? '',
+        font_size: data.watermark?.font_size || 16,
+        opacity: data.watermark?.opacity || 50,
+        color: data.watermark?.color || '#FFFFFF'
       }
     })
     secretConfigured.value = data.secret_configured || {}
@@ -237,12 +251,22 @@ const load = async () => {
 }
 
 const handleSave = async () => {
+  const callbackHost = (form.qiniu.callback_host || '').trim().replace(/\/+$/, '')
+  if (
+    form.type === 'qiniu' &&
+    /^https?:\/\/(localhost|127\.|0\.0\.0\.0|\[::1\])/i.test(callbackHost)
+  ) {
+    message.error('回调地址需为公网可访问地址（七牛服务器无法访问 localhost/127.0.0.1）；本地开发可留空')
+    return
+  }
+
   saving.value = true
   try {
     const payload: ImageStorageUpdate = {
       ...form,
       qiniu: {
         ...form.qiniu,
+        callback_host: callbackHost,
         max_size: (form.qiniu.max_size || 10) * 1048576
       }
     }

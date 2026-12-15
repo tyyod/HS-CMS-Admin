@@ -58,6 +58,20 @@ const routes: RouteRecordRaw[] = [
         component: { template: '<div class="welcome">用户管理<br>这里可以管理用户信息。</div>' }
       },
       {
+        path: 'image',
+        redirect: '/admin/image/watermark'
+      },
+      {
+        path: 'image/watermark',
+        name: 'ImageWatermark',
+        component: () => import('../views/image/watermark.vue')
+      },
+      {
+        path: 'image/upload',
+        name: 'ImageUpload',
+        component: () => import('../views/image/upload.vue')
+      },
+      {
         path: 'setting',
         redirect: '/admin/setting/image-storage'
       },
