@@ -25,7 +25,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'dashboard',
         name: 'Dashboard',
-        component: { template: '<div class="welcome">欢迎来到后台管理系统<br>这里是Dashboard首页。</div>' }
+        component: () => import('../views/dashboard/index.vue')
       },
       {
         path: 'article',
@@ -50,12 +50,12 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'ebook',
         name: 'Ebook',
-        component: { template: '<div class="welcome">电子书管理<br>这里可以管理电子书。</div>' }
+        component: () => import('../views/ebook/index.vue')
       },
       {
         path: 'user',
         name: 'User',
-        component: { template: '<div class="welcome">用户管理<br>这里可以管理用户信息。</div>' }
+        component: () => import('../views/user/userList.vue')
       },
       {
         path: 'image',

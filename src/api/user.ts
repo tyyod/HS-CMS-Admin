@@ -64,3 +64,37 @@ export function logout() {
 export function userProfile() {
   return client.get('/api/user/profile');
 }
+
+/** 后台用户列表项 */
+export interface AdminUser {
+  id: number;
+  username: string;
+  nickName?: string;
+  email?: string;
+  mobile?: string;
+  isStaff?: number;
+  status?: number; // 1正常，0禁用
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface AdminUserListParams {
+  page?: number;
+  page_size?: number;
+  keyword?: string;
+  status?: number;
+}
+
+export interface AdminUserListResponse {
+  list: AdminUser[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+/**
+ * 获取后台用户列表
+ */
+export function getAdminUserList(params: AdminUserListParams = {}) {
+  return client.get<AdminUserListResponse>('/api/admin/users/list', { params });
+}
