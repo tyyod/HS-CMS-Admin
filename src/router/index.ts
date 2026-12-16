@@ -84,6 +84,11 @@ const routes: RouteRecordRaw[] = [
         path: 'setting/api-keys',
         name: 'SettingApiKeys',
         component: () => import('../views/setting/apiKeys.vue')
+      },
+      {
+        path: 'setting-alert',
+        name: 'AlertSetting',
+        component: () => import('../views/setting/alertSetting.vue')
       }
     ]
   },

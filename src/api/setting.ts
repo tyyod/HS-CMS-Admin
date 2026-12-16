@@ -63,3 +63,25 @@ export const getImageStorage = () => {
 export const updateImageStorage = (data: ImageStorageUpdate) => {
   return client.put('/api/admin/settings/image-storage', data);
 };
+
+// Lark 告警设置（读取时 webhook 脱敏，仅返回是否已配置）
+export interface LarkAlertSetting {
+  enabled: boolean;
+  webhook_configured: boolean;
+}
+
+// Lark 告警设置更新入参（webhook 留空表示保留原值）
+export interface LarkAlertUpdate {
+  enabled: boolean;
+  webhook: string;
+}
+
+// 获取 Lark 告警设置（脱敏）
+export const getLarkAlert = () => {
+  return client.get<LarkAlertSetting>('/api/admin/settings/lark-alert');
+};
+
+// 更新 Lark 告警设置（webhook 留空表示保留原值）
+export const updateLarkAlert = (data: LarkAlertUpdate) => {
+  return client.put('/api/admin/settings/lark-alert', data);
+};
