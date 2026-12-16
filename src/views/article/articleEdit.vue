@@ -299,17 +299,17 @@ const formRules = computed<FormRules>(() => {
       { required: true, message: '请选择至少一个标签', trigger: 'change', type: 'array', min: 1 }
     ],
     category_id: [
-      { required: true, message: '请选择分类', trigger: 'change' }
+      { required: true, type: 'number', message: '请选择分类', trigger: 'change' }
     ],
     post_type: [
-      { required: true, message: '请选择文章类型', trigger: 'change' }
+      { required: true, type: 'number', message: '请选择文章类型', trigger: 'change' }
     ]
   };
 
   // 原创：必须选择作者
   if (formData.value.post_type === 0) {
     rules.author_id = [
-      { required: true, message: '请选择作者', trigger: 'change' }
+      { required: true, type: 'number', message: '请选择作者', trigger: 'change' }
     ];
   }
 

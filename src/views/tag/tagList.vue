@@ -227,10 +227,10 @@ const formRules: FormRules = {
     { min: 1, max: 50, message: '标签名称长度在 1 到 50 个字符', trigger: 'blur' }
   ],
   module: [
-    { required: true, message: '请选择模块类型', trigger: 'change' }
+    { required: true, type: 'number', message: '请选择模块类型', trigger: 'change' }
   ],
   status: [
-    { required: true, message: '请选择状态', trigger: 'change' }
+    { required: true, type: 'number', message: '请选择状态', trigger: 'change' }
   ]
 };
 

@@ -296,10 +296,10 @@ const formRules: FormRules = {
     }
   ],
   author_type: [
-    { required: true, message: '请选择作者类型', trigger: 'change' }
+    { required: true, type: 'number', message: '请选择作者类型', trigger: 'change' }
   ],
   status: [
-    { required: true, message: '请选择状态', trigger: 'change' }
+    { required: true, type: 'number', message: '请选择状态', trigger: 'change' }
   ],
   user_id: [
     {
