@@ -95,7 +95,7 @@ const beforeUpload = (data: { file: UploadFileInfo }) => {
   return true
 }
 
-// 与 HS-CMS 图片上传一致：签发凭证 → 直传七牛 → confirm 获取链接
+// 与 HS-CMS 图片上传一致：签发预签名 → 直传 COS → confirm 获取链接
 const handleUpload = async (options: UploadCustomRequestOptions) => {
   const { file, onFinish, onError } = options
   const rawFile = file.file

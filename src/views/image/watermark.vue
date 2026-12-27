@@ -127,15 +127,15 @@ const buildBaseConfig = (data: ImageStorageSetting): ImageStorageUpdate => ({
     bucket_name: data.r2?.bucket_name ?? '',
     region: data.r2?.region ?? ''
   },
-  qiniu: {
-    access_key_id: data.qiniu?.access_key_id ?? '',
+  cos: {
+    endpoint: data.cos?.endpoint ?? '',
+    access_key_id: data.cos?.access_key_id ?? '',
     access_key_secret: '',
-    bucket_name: data.qiniu?.bucket_name ?? '',
-    region: data.qiniu?.region ?? '',
-    upload_url: data.qiniu?.upload_url || 'https://upload.qiniup.com',
-    callback_host: data.qiniu?.callback_host ?? '',
-    deadline: data.qiniu?.deadline || 900,
-    max_size: data.qiniu?.max_size || 10485760
+    bucket_name: data.cos?.bucket_name ?? '',
+    region: data.cos?.region ?? '',
+    upload_url: data.cos?.upload_url ?? '',
+    deadline: data.cos?.deadline || 900,
+    max_size: data.cos?.max_size || 10485760
   },
   watermark: {
     enabled: !!data.watermark?.enabled,
@@ -143,6 +143,16 @@ const buildBaseConfig = (data: ImageStorageSetting): ImageStorageUpdate => ({
     font_size: data.watermark?.font_size || 16,
     opacity: data.watermark?.opacity || 50,
     color: data.watermark?.color || '#FFFFFF'
+  },
+  cdn_auth: {
+    enabled: !!data.cdn_auth?.enabled,
+    type: data.cdn_auth?.type || 'a',
+    algorithm: data.cdn_auth?.algorithm || 'md5',
+    key: '',
+    backup_key: '',
+    sign_param: data.cdn_auth?.sign_param || 'sign',
+    timestamp_param: data.cdn_auth?.timestamp_param || 't',
+    expire: data.cdn_auth?.expire || 3600
   }
 })
 

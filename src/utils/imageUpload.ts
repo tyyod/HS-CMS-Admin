@@ -31,7 +31,7 @@ export async function sha256Hex(file: File): Promise<string> {
     .join('')
 }
 
-// 直传：token -> PUT 七牛 -> confirm，返回 uri 与编辑态预览地址
+// 直传：签发预签名 URL -> PUT 对象存储 -> confirm，返回 uri 与编辑态预览地址
 export async function uploadImage(file: File): Promise<UploadedImage> {
   const ext = ACCEPTED_TYPES[file.type.toLowerCase()]
   if (!ext) {
@@ -46,18 +46,15 @@ export async function uploadImage(file: File): Promise<UploadedImage> {
 
   const tokenRes = await getUploadToken({ uri, hash, size: file.size })
   const token = tokenRes.data
-  if (!token || !token.uptoken || !token.upload_url) {
+  if (!token || !token.upload_url) {
     throw new Error('签发上传凭证失败')
   }
 
-  const form = new FormData()
-  form.append('token', token.uptoken)
-  form.append('key', token.key || uri)
-  form.append('file', file)
-
+  // COS 预签名直传：PUT 原始文件到签名 URL
   const resp = await fetch(token.upload_url, {
-    method: 'POST',
-    body: form
+    method: 'PUT',
+    body: file,
+    headers: { 'Content-Type': file.type }
   })
   if (!resp.ok) {
     const text = await resp.text().catch(() => '')

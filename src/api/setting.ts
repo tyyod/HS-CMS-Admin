@@ -18,14 +18,14 @@ export interface R2Config {
   region: string;
 }
 
-// 七牛 Kodo 配置
-export interface QiniuConfig {
+// 腾讯云 COS 配置
+export interface COSConfig {
+  endpoint: string;
   access_key_id: string;
   access_key_secret: string;
   bucket_name: string;
   region: string;
   upload_url: string;
-  callback_host: string;
   deadline: number;
   max_size: number;
 }
@@ -39,14 +39,27 @@ export interface WatermarkConfig {
   color: string;
 }
 
+// CDN 鉴权配置（TypeA / TypeD 签名 URL）
+export interface CDNAuthConfig {
+  enabled: boolean;
+  type: 'a' | 'd';
+  algorithm: 'md5' | 'sha1' | 'sha256';
+  key: string;
+  backup_key: string;
+  sign_param: string;
+  timestamp_param: string;
+  expire: number;
+}
+
 // 图片存储设置（读取时敏感字段脱敏为空串）
 export interface ImageStorageSetting {
   type: string;
   static_domain: string;
   oss: OSSConfig;
   r2: R2Config;
-  qiniu: QiniuConfig;
+  cos: COSConfig;
   watermark: WatermarkConfig;
+  cdn_auth: CDNAuthConfig;
   // 标记敏感字段是否已配置（true 表示已配置，提交时留空即保留原值）
   secret_configured: Record<string, boolean>;
 }

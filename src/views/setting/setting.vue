@@ -33,42 +33,79 @@
         </div>
       </div>
 
-      <!-- 七牛 Kodo -->
-      <div v-if="form.type === 'qiniu'" class="mb-5 p-5 rounded-lg shadow-sm border" style="border-color: var(--app-border);">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">七牛 Kodo</h3>
+      <!-- 腾讯云 COS -->
+      <div v-if="form.type === 'cos'" class="mb-5 p-5 rounded-lg shadow-sm border" style="border-color: var(--app-border);">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">腾讯云 COS</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
           <n-form-item>
-            <template #label><span><span class="text-red-500">*</span> Access Key</span></template>
-            <n-input v-model:value="form.qiniu.access_key_id" placeholder="AccessKey ID" />
+            <template #label><span><span class="text-red-500">*</span> SecretId</span></template>
+            <n-input v-model:value="form.cos.access_key_id" placeholder="SecretId" />
           </n-form-item>
           <n-form-item>
-            <template #label><span><span class="text-red-500">*</span> Secret Key</span></template>
+            <template #label><span><span class="text-red-500">*</span> SecretKey</span></template>
             <n-input
-              v-model:value="form.qiniu.access_key_secret"
+              v-model:value="form.cos.access_key_secret"
               type="password"
               show-password-on="click"
-              :placeholder="secretPlaceholder('qiniu.access_key_secret')"
+              :placeholder="secretPlaceholder('cos.access_key_secret')"
             />
           </n-form-item>
           <n-form-item>
             <template #label><span><span class="text-red-500">*</span> Bucket 名称</span></template>
-            <n-input v-model:value="form.qiniu.bucket_name" placeholder="bucket_name" />
+            <n-input v-model:value="form.cos.bucket_name" placeholder="bucket-appid" />
           </n-form-item>
-          <n-form-item label="区域 Region">
-            <n-input v-model:value="form.qiniu.region" placeholder="如 cn-east-1（可留空）" />
+          <n-form-item>
+            <template #label><span><span class="text-red-500">*</span> 地域 Region</span></template>
+            <n-input v-model:value="form.cos.region" placeholder="如 ap-guangzhou" />
+          </n-form-item>
+          <n-form-item label="自定义 Endpoint">
+            <n-input v-model:value="form.cos.endpoint" placeholder="留空则按 region 生成标准域名" />
           </n-form-item>
           <n-form-item label="上传地址">
-            <n-input v-model:value="form.qiniu.upload_url" placeholder="https://upload.qiniup.com" />
+            <n-input v-model:value="form.cos.upload_url" placeholder="留空则使用预签名 URL" />
           </n-form-item>
-          <n-form-item label="回调地址">
-            <n-input v-model:value="form.qiniu.callback_host" placeholder="https://cms-api.jygf.site（仅域名，路径由系统拼接）" />
-          </n-form-item>
-          <n-form-item label="上传凭证有效期（秒）">
-            <n-input-number v-model:value="form.qiniu.deadline" :min="0" class="w-full" placeholder="900" />
+          <n-form-item label="预签名有效期（秒）">
+            <n-input-number v-model:value="form.cos.deadline" :min="0" class="w-full" placeholder="900" />
           </n-form-item>
           <n-form-item label="文件大小上限（M）">
-            <n-input-number v-model:value="form.qiniu.max_size" :min="1" class="w-full" placeholder="10" />
+            <n-input-number v-model:value="form.cos.max_size" :min="1" class="w-full" placeholder="10" />
           </n-form-item>
+          <n-form-item label="启用 CDN 鉴权" class="md:col-span-2">
+            <n-switch v-model:value="form.cdn_auth.enabled" />
+          </n-form-item>
+          <template v-if="form.cdn_auth.enabled">
+            <n-form-item label="鉴权类型">
+              <n-select v-model:value="form.cdn_auth.type" :options="cdnAuthTypeOptions" style="width: 160px" />
+            </n-form-item>
+            <n-form-item label="鉴权算法">
+              <n-select v-model:value="form.cdn_auth.algorithm" :options="cdnAuthAlgorithmOptions" style="width: 160px" />
+            </n-form-item>
+            <n-form-item label="鉴权密钥（主）">
+              <n-input
+                v-model:value="form.cdn_auth.key"
+                type="password"
+                show-password-on="click"
+                :placeholder="secretPlaceholder('cdn_auth.key')"
+              />
+            </n-form-item>
+            <n-form-item label="鉴权密钥（备）">
+              <n-input
+                v-model:value="form.cdn_auth.backup_key"
+                type="password"
+                show-password-on="click"
+                :placeholder="secretPlaceholder('cdn_auth.backup_key')"
+              />
+            </n-form-item>
+            <n-form-item label="签名参数名">
+              <n-input v-model:value="form.cdn_auth.sign_param" placeholder="sign" />
+            </n-form-item>
+            <n-form-item label="时间戳参数名">
+              <n-input v-model:value="form.cdn_auth.timestamp_param" placeholder="t" />
+            </n-form-item>
+            <n-form-item label="有效期（秒）">
+              <n-input-number v-model:value="form.cdn_auth.expire" :min="1" class="w-full" placeholder="3600" />
+            </n-form-item>
+          </template>
         </div>
       </div>
 
@@ -151,6 +188,7 @@ import {
   NInput,
   NInputNumber,
   NSelect,
+  NSwitch,
   NButton,
   useMessage
 } from 'naive-ui'
@@ -171,7 +209,19 @@ const typeOptions: SelectOption[] = [
   { label: '未配置', value: '' },
   { label: '阿里云 OSS', value: 'oss' },
   { label: 'Cloudflare R2', value: 'r2' },
-  { label: '七牛 Kodo', value: 'qiniu' }
+  { label: '腾讯云 COS', value: 'cos' }
+]
+
+const cdnAuthTypeOptions: SelectOption[] = [
+  { label: 'TypeA', value: 'a' },
+  { label: 'TypeD', value: 'd' }
+]
+
+// 需与 CDN 控制台的「校验算法」一致，否则签名校验失败返回 403
+const cdnAuthAlgorithmOptions: SelectOption[] = [
+  { label: 'MD5', value: 'md5' },
+  { label: 'SHA-1', value: 'sha1' },
+  { label: 'SHA-256', value: 'sha256' }
 ]
 
 const emptyForm = (): ImageStorageUpdate => ({
@@ -191,13 +241,13 @@ const emptyForm = (): ImageStorageUpdate => ({
     bucket_name: '',
     region: ''
   },
-  qiniu: {
+  cos: {
+    endpoint: '',
     access_key_id: '',
     access_key_secret: '',
     bucket_name: '',
     region: '',
-    upload_url: 'https://upload.qiniup.com',
-    callback_host: '',
+    upload_url: '',
     deadline: 900,
     max_size: 10 // 单位 M，提交时换算为字节
   },
@@ -207,6 +257,16 @@ const emptyForm = (): ImageStorageUpdate => ({
     font_size: 16,
     opacity: 50,
     color: '#FFFFFF'
+  },
+  cdn_auth: {
+    enabled: false,
+    type: 'a',
+    algorithm: 'md5',
+    key: '',
+    backup_key: '',
+    sign_param: 'sign',
+    timestamp_param: 't',
+    expire: 3600
   }
 })
 
@@ -226,12 +286,11 @@ const load = async () => {
       static_domain: data.static_domain ?? '',
       oss: { ...emptyForm().oss, ...(data.oss || {}) },
       r2: { ...emptyForm().r2, ...(data.r2 || {}) },
-      qiniu: {
-        ...emptyForm().qiniu,
-        ...(data.qiniu || {}),
-        upload_url: data.qiniu?.upload_url || 'https://upload.qiniup.com',
-        deadline: data.qiniu?.deadline || 900,
-        max_size: data.qiniu?.max_size ? Math.round(data.qiniu.max_size / 1048576) : 10
+      cos: {
+        ...emptyForm().cos,
+        ...(data.cos || {}),
+        deadline: data.cos?.deadline || 900,
+        max_size: data.cos?.max_size ? Math.round(data.cos.max_size / 1048576) : 10
       },
       watermark: {
         enabled: !!data.watermark?.enabled,
@@ -239,6 +298,17 @@ const load = async () => {
         font_size: data.watermark?.font_size || 16,
         opacity: data.watermark?.opacity || 50,
         color: data.watermark?.color || '#FFFFFF'
+      },
+      cdn_auth: {
+        ...emptyForm().cdn_auth,
+        ...(data.cdn_auth || {}),
+        type: data.cdn_auth?.type || 'a',
+        algorithm: data.cdn_auth?.algorithm || 'md5',
+        sign_param: data.cdn_auth?.sign_param || 'sign',
+        timestamp_param: data.cdn_auth?.timestamp_param || 't',
+        expire: data.cdn_auth?.expire || 3600,
+        key: '',
+        backup_key: ''
       }
     })
     secretConfigured.value = data.secret_configured || {}
@@ -251,23 +321,13 @@ const load = async () => {
 }
 
 const handleSave = async () => {
-  const callbackHost = (form.qiniu.callback_host || '').trim().replace(/\/+$/, '')
-  if (
-    form.type === 'qiniu' &&
-    /^https?:\/\/(localhost|127\.|0\.0\.0\.0|\[::1\])/i.test(callbackHost)
-  ) {
-    message.error('回调地址需为公网可访问地址（七牛服务器无法访问 localhost/127.0.0.1）；本地开发可留空')
-    return
-  }
-
   saving.value = true
   try {
     const payload: ImageStorageUpdate = {
       ...form,
-      qiniu: {
-        ...form.qiniu,
-        callback_host: callbackHost,
-        max_size: (form.qiniu.max_size || 10) * 1048576
+      cos: {
+        ...form.cos,
+        max_size: (form.cos.max_size || 10) * 1048576
       }
     }
     await updateImageStorage(payload)

@@ -14,7 +14,7 @@ export interface ConfirmImageResult {
   image_url: string
 }
 
-// 签发七牛上传凭证
+// 签发上传凭证（COS 返回预签名 URL，置于 upload_url）
 export const getUploadToken = (data: { uri: string; hash: string; size: number }) => {
   return client.post<UploadTokenResult>('/api/images/token', data)
 }

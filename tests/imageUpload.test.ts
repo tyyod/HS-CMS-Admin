@@ -24,11 +24,12 @@ describe('imageUpload', () => {
     )
   })
 
-  it('直传流程：token -> PUT 七牛 -> confirm', async () => {
+  it('直传流程：签发预签名 -> PUT COS -> confirm', async () => {
     const hash = '2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881'
     const uri = `images/${hash}.jpg`
+    const presigned = `https://bucket-1250000000.cos.ap-guangzhou.myqcloud.com/${uri}?sign=abc`
     mocks.getUploadToken.mockResolvedValue({
-      data: { uptoken: 'up', key: uri, upload_url: 'https://upload.qiniup.com' }
+      data: { uptoken: presigned, key: uri, upload_url: presigned }
     })
     mocks.confirmImage.mockResolvedValue({
       data: { image_uri: uri, image_url: `https://img.jygf.site/${uri}` }
@@ -41,10 +42,10 @@ describe('imageUpload', () => {
 
     expect(mocks.getUploadToken).toHaveBeenCalledWith({ uri, hash, size: 1 })
     const [url, options] = fetchMock.mock.calls[0]
-    expect(url).toBe('https://upload.qiniup.com')
-    const form = options.body as FormData
-    expect(form.get('token')).toBe('up')
-    expect(form.get('key')).toBe(uri)
+    expect(url).toBe(presigned)
+    expect(options.method).toBe('PUT')
+    expect(options.body).toBe(file)
+    expect(options.headers['Content-Type']).toBe('image/jpeg')
     expect(result.uri).toBe(uri)
     expect(result.image_url).toContain('https://img.jygf.site')
   })

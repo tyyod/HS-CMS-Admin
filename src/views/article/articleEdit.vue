@@ -521,7 +521,7 @@ const beforeCoverUpload = (data: { file: UploadCustomRequestOptions['file'] }) =
   return true;
 };
 
-// 处理封面图上传：直传七牛，formData 存 uri，预览用编辑态地址
+// 处理封面图上传：签发预签名直传 COS，formData 存 uri，预览用编辑态地址
 const handleCoverUpload = async (options: UploadCustomRequestOptions) => {
   const { file, onFinish, onError } = options;
   const rawFile = file.file;
