@@ -48,11 +48,6 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../views/tag/tagList.vue')
       },
       {
-        path: 'ebook',
-        name: 'Ebook',
-        component: () => import('../views/ebook/index.vue')
-      },
-      {
         path: 'user',
         name: 'User',
         component: () => import('../views/user/userList.vue')

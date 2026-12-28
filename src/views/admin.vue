@@ -74,7 +74,7 @@ import { useRoute } from 'vue-router';
 import { NButton, NIcon, NAvatar, NDropdown, NMenu, useLoadingBar } from 'naive-ui';
 import type { MenuOption, DropdownOption } from 'naive-ui';
 import { Icon } from '@vicons/utils';
-import { UserAvatarFilledAlt, Moon, Sunny, Dashboard, Document, Book, User, Settings, Category, Tag, Password, Image, Upload, Notification } from '@vicons/carbon';
+import { UserAvatarFilledAlt, Moon, Sunny, Dashboard, Document, User, Settings, Category, Tag, Password, Image, Upload, Notification } from '@vicons/carbon';
 import { ref, onMounted, onUnmounted, computed, h } from 'vue';
 import { useRouter } from 'vue-router';
 import { userProfile, logout } from '../api/user';
@@ -108,11 +108,6 @@ const menuItems: MenuItem[] = [
       { index: '/admin/article-category', title: '文章分类', icon: Category },
       { index: '/admin/article-author', title: '文章作者', icon: User }
     ]
-  },
-  {
-    index: '/admin/ebook',
-    title: '电子书',
-    icon: Book
   },
   {
     index: '/admin/tag',
